@@ -21,9 +21,8 @@ jobs:
       - name: Install pinned Flutter
         working-directory: ${{ runner.temp }}
         run: |
-          git init flutter
-          git -C flutter fetch --depth 1 https://github.com/flutter/flutter.git ae9b586f34a8443573f82ef57c3bf914a908cbf7
-          git -C flutter checkout --detach FETCH_HEAD
+          git clone --depth 1 --branch 3.50.1 https://github.com/flutter/flutter.git flutter
+          test "$(git -C flutter rev-parse HEAD)" = ae9b586f34a8443573f82ef57c3bf914a908cbf7
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - run: flutter pub get --enforce-lockfile
       - run: flutter analyze --no-fatal-infos
