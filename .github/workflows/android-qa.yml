@@ -1,0 +1,52 @@
+name: Android QA
+on:
+  pull_request:
+    paths: ['mobile/**', '.github/workflows/android-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install pinned Flutter
+        working-directory: ${{ runner.temp }}
+        run: |
+          git init flutter
+          git -C flutter fetch --depth 1 https://github.com/flutter/flutter.git ae9b586f34a8443573f82ef57c3bf914a908cbf7
+          git -C flutter checkout --detach FETCH_HEAD
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test --no-pub
+      - name: Build and identify APK
+        env:
+          QA_URL: ${{ vars.JUNTA11_TEST_SUPABASE_URL }}
+          QA_KEY: ${{ vars.JUNTA11_TEST_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          flutter build apk --debug --no-pub --dart-define=JUNTA11_ENV=test \
+            --dart-define=JUNTA11_TEST_SUPABASE_URL="$QA_URL" \
+            --dart-define=JUNTA11_TEST_SUPABASE_PUBLISHABLE_KEY="$QA_KEY"
+          cd build/app/outputs/flutter-apk
+          sha256sum app-debug.apk > SHA256SUMS
+          if [ -n "$QA_URL" ] && [ -n "$QA_KEY" ]; then
+            echo "QA configurado, comprobar acceso antes de QA-29." > AMBIENTE.txt
+          else
+            echo "Sin backend de QA. Este APK solo permite comprobar instalación y arranque." > AMBIENTE.txt
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Junta11-Android-QA-${{ github.sha }}
+          path: |
+            mobile/build/app/outputs/flutter-apk/app-debug.apk
+            mobile/build/app/outputs/flutter-apk/SHA256SUMS
+            mobile/build/app/outputs/flutter-apk/AMBIENTE.txt

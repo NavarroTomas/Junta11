@@ -18,7 +18,9 @@ class LeagueApi {
     if (user == null) throw const AuthException('Ingresá para ver tus ligas.');
     final rows = await client
         .from('league_members')
-        .select('league:leagues(id,name,slug,mode,description,is_public)')
+        .select(
+          'league:leagues(id,name,slug,mode,description,is_public,points_win,points_draw,points_loss)',
+        )
         .eq('user_id', user.id)
         .timeout(const Duration(seconds: 20));
     return [

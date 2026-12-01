@@ -72,3 +72,12 @@ jobs:
             -f tests/league-privacy/fixture.sql \
             -f supabase/migrations/20261126190000_league_privacy.sql \
             -f tests/league-privacy/verify.sql
+
+      - name: Verify timeouts and administrative MFA on an isolated database
+        env:
+          PGPASSWORD: test-only
+        run: |
+          createdb -h localhost -U postgres admin_session_test
+          psql -X -h localhost -U postgres -d admin_session_test -v ON_ERROR_STOP=1 -1 \
+            -f tests/league-privacy/fixture.sql -f tests/admin-session/fixture.sql \
+            -f supabase/migrations/20261201000100_admin_mfa.sql -f tests/admin-session/verify.sql

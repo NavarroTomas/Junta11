@@ -3,6 +3,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api.dart';
 import 'panel.dart';
+import 'competition_view.dart';
+import 'league_setup.dart';
 import 'widgets.dart';
 
 String? leagueSlug(String input) {
@@ -35,7 +37,7 @@ class _LeagueHomeState extends State<LeagueHome> {
 
   Future<DbRow?> publicLeague(String slug) => widget.api.client
       .from('leagues')
-      .select('id,name,slug')
+      .select('id,name,slug,mode,points_win,points_draw,points_loss')
       .eq('slug', slug)
       .eq('is_public', true)
       .maybeSingle()
@@ -90,6 +92,23 @@ class _LeagueHomeState extends State<LeagueHome> {
       title: const Text('Inicio'),
       actions: [
         IconButton(
+          tooltip: 'Crear liga',
+          icon: const Icon(Icons.add),
+          onPressed: () async {
+            final slug = await Navigator.push<String>(
+              context,
+              MaterialPageRoute(builder: (_) => NewLeague(widget.api)),
+            );
+            if (!mounted || slug == null) return;
+            try {
+              await prefs.setString(prefKey, slug);
+              if (mounted) reload();
+            } catch (e) {
+              showError(e);
+            }
+          },
+        ),
+        IconButton(
           tooltip: 'Actualizar',
           icon: const Icon(Icons.refresh),
           onPressed: reload,
@@ -138,6 +157,15 @@ class _LeagueHomeState extends State<LeagueHome> {
               style: Theme.of(context).textTheme.headlineMedium,
             ),
             MatchHighlights(widget.api, league['id'], key: ObjectKey(home)),
+            OutlinedButton(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => CompetitionView(widget.api, league),
+                ),
+              ),
+              child: const Text('Ver fixture y posiciones'),
+            ),
             if (home.managed.any((l) => l['id'] == league['id']))
               OutlinedButton(
                 onPressed: () async {

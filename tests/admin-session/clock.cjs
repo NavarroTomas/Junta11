@@ -1,0 +1,18 @@
+const assert = require('node:assert/strict');
+const ts=require('typescript');
+const fs = require('node:fs');
+require.extensions['.ts']=(mod,file)=>mod._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,file);
+const {expired, idleLimit, absoluteLimit, validHandoff} = require('../../src/lib/platform/session.ts');
+const start = 1_000_000;
+assert.ok(!expired(start,start,start+idleLimit-1));
+assert.ok(expired(start,start,start+idleLimit));
+assert.ok(expired(start,start+absoluteLimit-1,start+absoluteLimit));
+assert.ok(expired(start,NaN,start));
+assert.ok(expired(start,start-1,start));
+assert.ok(expired(start,start+2,start));
+const handoff=JSON.stringify(['/mis-ligas',start]);
+assert.ok(validHandoff(handoff,'/mis-ligas',start+100));
+for(const raw of [null,'invalid', JSON.stringify({}), '[]']) assert.ok(!validHandoff(raw,'/mis-ligas',start));
+assert.ok(!validHandoff(handoff,'/panel',start+1));
+assert.ok(!validHandoff(handoff,'/mis-ligas',start+8000));
+console.log('PASS admin clock, one-use navigation handoff boundaries');

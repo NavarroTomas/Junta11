@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { tabSession } from "./session";
 let client: SupabaseClient | undefined;
 export function isPlatformConfigured() {
     return !!(process.env.NEXT_PUBLIC_SUPABASE_URL && (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY));
@@ -7,13 +8,19 @@ export function isPlatformConfigured() {
 export function platformClient() {
     if (!isPlatformConfigured())
         throw new Error("Falta configurar la conexión con Supabase. Revisá .env.example.");
-    return client ??= createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)!, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: "gtl:auth:v1" } });
+    if (client) return client;
+    const storage = typeof window === "undefined" ? undefined : tabSession();
+    return client = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)!, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: storage?.sessionKey, storage } });
 }
 export function messageFor(error: unknown): string {
     const e = error as {
         message?: string;
         code?: string;
     };
+    if (e?.code === "mfa_verification_failed" || e?.code === "mfa_challenge_expired")
+        return "El código es incorrecto o venció. Ingresá el código actual de tu autenticador.";
+    if (e?.code === "mfa_totp_enroll_not_enabled" || e?.code === "mfa_totp_verify_not_enabled")
+        return "La verificación en dos pasos está deshabilitada en este entorno. Contactá al responsable de la liga.";
     if (e?.message?.includes("Invalid login credentials"))
         return "El correo o la contraseña no son correctos.";
     if (e?.message?.includes("Email not confirmed"))

@@ -33,6 +33,8 @@ const securityHeaders = [
   },
 ];
 
+const privateCacheHeader = { key: "Cache-Control", value: "private, no-store" };
+
 const noIndexHeader = {
   key: "X-Robots-Tag",
   value: "noindex, nofollow, noarchive, nosnippet",
@@ -75,15 +77,15 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/login",
-        headers: [noIndexHeader],
+        headers: [noIndexHeader, privateCacheHeader],
       },
       {
         source: "/registro",
-        headers: [noIndexHeader],
+        headers: [noIndexHeader, privateCacheHeader],
       },
       {
         source: "/:privateRoute(crear-liga|recuperar|mis-ligas|panel)/:path*",
-        headers: [noIndexHeader],
+        headers: [noIndexHeader, privateCacheHeader],
       },
     ];
   },
