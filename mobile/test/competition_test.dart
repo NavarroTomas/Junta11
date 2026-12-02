@@ -1,8 +1,62 @@
+import 'dart:io';
+
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:junta11/api.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:junta11/competition_view.dart';
 import 'package:junta11/league_setup.dart';
 
 void main() {
+  test(
+    'El fixture consulta exclusivamente la competencia y la liga elegidas',
+    () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => server.close(force: true));
+      final client = SupabaseClient(
+        'http://127.0.0.1:${server.port}',
+        'test-key',
+      );
+      addTearDown(client.dispose);
+      final query = server.first.then((req) async {
+        final uri = req.uri;
+        req.response.headers.contentType = ContentType.json;
+        req.response.write('[]');
+        await req.response.close();
+        return uri;
+      });
+      expect(
+        await competitionMatches(LeagueApi(client), 'liga-a', 'copa-b'),
+        isEmpty,
+      );
+      final uri = await query;
+      expect(uri.path, '/rest/v1/matches');
+      expect(uri.queryParameters['competition_id'], 'eq.copa-b');
+      expect(uri.queryParameters['league_id'], 'eq.liga-a');
+    },
+  );
+
+  test('Solo ofrece competencias de una división de la temporada correcta', () {
+    final options = competitionOptions(
+      [
+        {'id': 's1', 'name': '2025', 'is_active': false},
+        {'id': 's2', 'name': '2026', 'is_active': true},
+      ],
+      [
+        {'id': 'd1', 'name': 'Primera', 'season_id': 's1'},
+        {'id': 'd2', 'name': 'Primera', 'season_id': 's2'},
+      ],
+      [
+        {'id': 'c1', 'name': 'Liga', 'season_id': 's1', 'division_id': 'd1'},
+        {'id': 'c2', 'name': 'Liga', 'season_id': 's2', 'division_id': 'd2'},
+        {'id': 'bad', 'name': 'Copa', 'season_id': 's2', 'division_id': 'd1'},
+      ],
+    );
+    expect(options.map((o) => o.id), ['c1', 'c2']);
+    expect(
+      options.singleWhere((o) => o.activeSeason).label,
+      '2026 / Primera / Liga',
+    );
+  });
   test(
     'Respeta puntaje de liga, empate cero y equipos retirados con historial',
     () {
