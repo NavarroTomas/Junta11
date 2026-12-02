@@ -15,7 +15,7 @@ String? leagueSlug(String input) {
       uri?.scheme == 'https' &&
           uri?.host == 'junta11.vercel.app' &&
           parts?.length == 2 &&
-          parts!.first == 'liga'
+          const {'l', 'liga'}.contains(parts!.first)
       ? parts.last
       : value;
   return RegExp(r'^[a-z0-9]+(?:-[a-z0-9]+)*$').hasMatch(slug) ? slug : null;
