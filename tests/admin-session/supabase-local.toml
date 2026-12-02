@@ -1,0 +1,13 @@
+project_id = "junta11-auth-qa"
+
+[auth]
+site_url = "http://127.0.0.1:3000"
+additional_redirect_urls = ["http://127.0.0.1:3000/recuperar", "ar.junta11.app://auth/callback"]
+
+[auth.email]
+enable_signup = true
+enable_confirmations = false
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
