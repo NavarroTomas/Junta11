@@ -59,3 +59,48 @@ assert.equal(assurance.nextLevel,'aal2');
 assert.equal(await touch(),false);
 assert.deepEqual(await members(),[]);
 console.log('PASS real TOTP enroll/verify, PostgREST membership, logout and second login');
+
+success(await auth.signOut({scope:'local'}));
+const recovering = createClient(origin, process.env.LOCAL_ANON_KEY, {
+  auth: { flowType:'pkce', persistSession:false, autoRefreshToken:false, detectSessionInUrl:false },
+});
+const callback = 'ar.junta11.app://auth/callback';
+success(await recovering.auth.resetPasswordForEmail(email,{redirectTo:callback}));
+
+async function recoveryLink() {
+  const mailbox = 'http://127.0.0.1:54324/api/v1';
+  for (let n=0; n<20; n++) {
+    const list = await (await fetch(mailbox + '/messages')).json();
+    const mail = list.messages.find(m => m.To.some(t => t.Address === email));
+    if (mail) {
+      const message = await (await fetch(mailbox + '/message/' + encodeURIComponent(mail.ID))).json();
+      const href = message.HTML.match(/href="([^"]+)"/i)?.[1];
+      assert.ok(href, 'Missing recovery link in test inbox');
+      const url = new URL(href.replaceAll('&amp;','&'));
+      assert.equal(url.origin,origin);
+      assert.equal(url.pathname,'/auth/v1/verify');
+      return url;
+    }
+    await new Promise(resolve => setTimeout(resolve,500));
+  }
+  throw new Error('Recovery email did not arrive in the local test inbox');
+}
+const confirmation = await fetch(await recoveryLink(),{redirect:'manual'});
+assert.equal(confirmation.status,303);
+const target = new URL(confirmation.headers.get('location'));
+assert.equal(target.protocol+'//'+target.host+target.pathname,callback);
+const code = target.searchParams.get('code');
+assert.ok(code,'Missing PKCE callback code');
+success(await recovering.auth.exchangeCodeForSession(code));
+assert.equal(success(await recovering.rpc('touch_admin_session')),false);
+assert.deepEqual(success(await recovering.from('league_members').select('league_id')),[]);
+
+// A previously consumed TOTP must not be reused for this new session.
+await new Promise(resolve => setTimeout(resolve,31000-Date.now()%30000));
+success(await recovering.auth.mfa.challengeAndVerify({factorId,code:sixDigits(enrolled.totp.secret)}));
+const changedPassword = randomBytes(24).toString('hex');
+success(await recovering.auth.updateUser({password:changedPassword}));
+success(await recovering.auth.signOut({scope:'local'}));
+success(await recovering.auth.signInWithPassword({email,password:changedPassword}));
+assert.equal(success(await recovering.rpc('touch_admin_session')),false);
+console.log('PASS delivered recovery email, native PKCE callback, MFA and new password');
