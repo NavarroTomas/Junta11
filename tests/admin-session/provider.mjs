@@ -51,6 +51,45 @@ success(await auth.mfa.challengeAndVerify({factorId,code:sixDigits(enrolled.totp
 assert.equal(success(await auth.mfa.getAuthenticatorAssuranceLevel()).currentLevel,'aal2');
 assert.equal(await touch(),true);
 assert.deepEqual(await members(),[{league_id:leagueId}]);
+// Keep both authenticated clients open across the owner's revocation.
+const second = createClient(origin, process.env.LOCAL_ANON_KEY, {
+  auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+});
+const adminEmail = 'admin-' + randomUUID() + '@example.test';
+const adminAccount = success(await second.auth.signUp({email:adminEmail,password:randomBytes(24).toString('hex')}));
+const adminId = adminAccount.user.id;
+assert.match(adminId, /^[0-9a-f-]{36}$/);
+execFileSync('psql',['-X','-q','-v','ON_ERROR_STOP=1','-h','127.0.0.1','-p','54322','-U','postgres','-d','postgres'],{
+  env:{...process.env,PGPASSWORD:'postgres'},
+  input:`insert into public.league_members values ('${leagueId}','${adminId}','admin');
+    create table public.qa_match (league_id uuid primary key, venue text not null);
+    insert into public.qa_match values ('${leagueId}', 'Cancha 1');
+    alter table public.qa_match enable row level security;
+    grant select,update(venue) on public.qa_match to authenticated;
+    create policy managers on public.qa_match for all to authenticated
+      using (private.is_league_admin(league_id)) with check (private.is_league_admin(league_id));
+    notify pgrst, 'reload schema';`,
+});
+const secondFactor = success(await second.auth.mfa.enroll({factorType:'totp',issuer:'Junta11 QA'}));
+success(await second.auth.mfa.challengeAndVerify({factorId:secondFactor.id,code:sixDigits(secondFactor.totp.secret)}));
+assert.equal(success(await second.rpc('touch_admin_session')),true);
+const editVenue = (actor,venue) => actor.from('qa_match').update({venue}).eq('league_id',leagueId).select('venue');
+const readVenue = actor => actor.from('qa_match').select('venue').eq('league_id',leagueId);
+for (let n=0;n<20;n++) {
+  const check=await readVenue(client);
+  if (!check.error) break;
+  if (check.error.code!=='PGRST205' || n===19) success(check);
+  await new Promise(resolve=>setTimeout(resolve,250));
+}
+assert.deepEqual(success(await editVenue(second,'Cancha 2')),[{venue:'Cancha 2'}]);
+success(await client.rpc('remove_league_admin',{p_league_id:leagueId,p_email:adminEmail}));
+assert.deepEqual(success(await readVenue(second)),[]);
+assert.deepEqual(success(await editVenue(second,'Cambio revocado')),[]);
+assert.deepEqual(success(await readVenue(client)),[{venue:'Cancha 2'}]);
+assert.deepEqual(success(await editVenue(client,'Cancha 3')),[{venue:'Cancha 3'}]);
+success(await second.auth.signOut({scope:'local'}));
+console.log('PASS revocation with two live MFA sessions and retained owner access');
+
 success(await auth.signOut({scope:'local'}));
 success(await auth.signInWithPassword({email,password}));
 const assurance = success(await auth.mfa.getAuthenticatorAssuranceLevel());
