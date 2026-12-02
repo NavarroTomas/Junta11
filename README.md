@@ -30,7 +30,7 @@ npm start
 - La experiencia original conserva `/liga`, `/liga/login`, `/liga/registro`, `/admin` y el resto de sus rutas. Los enlaces anteriores a `/mis-ligas/:leagueId` siguen abriendo la liga local.
 - La plataforma publicada se conecta al proyecto de Supabase declarado en `src/platform/public-config.json`. El archivo contiene la URL y la clave pública del navegador. Las operaciones con una sesión real modifican esa base. Las credenciales y variables del código de servidor se configuran aparte.
 - Los retornos de registro y recuperación usan el origen desde el que se abrió la plataforma. Para probar esos correos en localhost, ese origen debe estar autorizado en Supabase Auth. La migración incremental está en `supabase/migrations`.
-- La app móvil sigue pausada.
+- La app Android está en fase de aceptación. La [guía de instalación y prueba](mobile/README.md) describe cómo identificar el APK y comprobar la sincronización con la web.
 
 Consultá [QA vigente](docs/QA-current.md), [historial de publicación](docs/published-release-history.md) y [demo local sobre APA](docs/local-league-demo.md).
 
