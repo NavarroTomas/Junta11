@@ -29,12 +29,25 @@ class LeagueApi {
     ];
   }
 
-  Future<List<DbRow>> list(String table, String league) => client
-      .from(table)
-      .select()
-      .eq('league_id', league)
-      .order(table == 'match_players' ? 'player_id' : 'created_at')
-      .timeout(const Duration(seconds: 20));
+  Future<List<DbRow>> list(String table, String league) async {
+    final rows = <DbRow>[];
+    const pageSize = 250;
+    final participations = table == 'match_players';
+    while (true) {
+      final offset = rows.length;
+      final page = await client
+          .from(table)
+          .select()
+          .eq('league_id', league)
+          .order(participations ? 'player_id' : 'created_at')
+          .order(participations ? 'match_id' : 'id')
+          .range(offset, offset + pageSize - 1)
+          .timeout(const Duration(seconds: 20));
+      if (page.isEmpty) return rows;
+      rows.addAll(page);
+    }
+  }
+
   Future<void> save(
     String table,
     String league,
