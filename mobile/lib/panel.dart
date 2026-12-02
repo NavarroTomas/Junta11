@@ -225,7 +225,6 @@ class _SectionState extends State<LeagueSection> {
           }
         } else {
           for (final r in d[t]) {
-            if (t == 'teams' && r['is_active'] == false) continue;
             if (t == 'matches') {
               final home = d.name(
                     'teams',
@@ -254,6 +253,8 @@ class _SectionState extends State<LeagueSection> {
                       r['position'],
                       d.name('teams', r['team_id'], ''),
                     ].where((s) => s != null && s != '').join(' · ')
+                  : t == 'teams' && r['is_active'] == false
+                  ? 'Retirado'
                   : t == 'news'
                   ? (r['published'] == true ? 'Publicada' : 'Borrador')
                   : '';
@@ -322,6 +323,7 @@ class _EditorState extends State<EntityEditor> {
       body = widget.row?['body'] ?? '',
       position = widget.row?['position'] ?? 'Sin definir',
       team = widget.row?['team_id'] ?? '';
+  late bool active = widget.row?['is_active'] != false;
   late bool published = widget.row?['published'] ?? false;
   bool busy = false;
   String error = '';
@@ -350,6 +352,8 @@ class _EditorState extends State<EntityEditor> {
         },
         _ => {
           'name': name.trim(),
+          if (widget.row != null && active != (widget.row!['is_active'] != false))
+            'is_active': active,
           if (widget.row == null)
             'short_name': name
                 .trim()
@@ -389,6 +393,15 @@ class _EditorState extends State<EntityEditor> {
         decoration: InputDecoration(labelText: news ? 'Título' : 'Nombre'),
         onChanged: (v) => name = v,
       ),
+      if (widget.table == 'teams' && widget.row != null)
+        SwitchListTile(
+          title: const Text('Equipo activo'),
+          subtitle: Text(active
+              ? 'Disponible para programar partidos.'
+              : 'Retirado. Los partidos jugados conservan su historial.'),
+          value: active,
+          onChanged: busy ? null : (value) => setState(() => active = value),
+        ),
       if (widget.table == 'players') ...[
         DropdownButtonFormField(
           initialValue: position,
