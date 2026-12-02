@@ -8,6 +8,7 @@ void main() {
       leagueSlug(' https://junta11.vercel.app/liga/barrio-11/ '),
       'barrio-11',
     );
+    expect(leagueSlug('https://junta11.vercel.app/l/barrio-11'), 'barrio-11');
     expect(leagueSlug('barrio-11'), 'barrio-11');
     expect(leagueSlug('https://otro.example/liga/barrio-11'), isNull);
     expect(leagueSlug(''), isNull);
