@@ -49,6 +49,15 @@ jobs:
             mobile/build/app/outputs/flutter-apk/app-debug.apk
             mobile/build/app/outputs/flutter-apk/SHA256SUMS
             mobile/build/app/outputs/flutter-apk/AMBIENTE.txt
+  emulator:
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Junta11-Android-QA-${{ github.sha }}
+          path: apk
       - name: Install and reopen the packaged app on Android 30
         timeout-minutes: 12
         run: |
@@ -56,7 +65,15 @@ jobs:
           sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           "$sdk/sdkmanager" 'emulator' 'platform-tools' 'system-images;android-30;default;x86_64' >/dev/null
-          echo no | "$sdk/avdmanager" create avd -n junta11-qa -k 'system-images;android-30;default;x86_64'
+          export ANDROID_USER_HOME="$RUNNER_TEMP/android-user"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          printf 'no\n' | "$sdk/avdmanager" create avd --force -n junta11-qa -p "$ANDROID_AVD_HOME/junta11-qa.avd" -k 'system-images;android-30;default;x86_64'
+          test -s "$ANDROID_AVD_HOME/junta11-qa.avd/config.ini"
+          # avdmanager and the emulator may use different defaults on hosted runners.
+          printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-30\n' "$ANDROID_AVD_HOME/junta11-qa.avd" > "$ANDROID_AVD_HOME/junta11-qa.ini"
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx junta11-qa
           sudo chmod a+rw /dev/kvm
           "$ANDROID_HOME/emulator/emulator" -avd junta11-qa -no-window -no-audio \
             -no-boot-anim -no-snapshot -gpu swiftshader_indirect -no-metrics > "$RUNNER_TEMP/android-emulator.log" 2>&1 &
@@ -66,7 +83,7 @@ jobs:
           timeout 180 adb wait-for-device || { tail -40 "$RUNNER_TEMP/android-emulator.log"; exit 1; }
           timeout 240 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
           adb shell input keyevent 82
-          cd build/app/outputs/flutter-apk
+          cd apk
           sha256sum -c SHA256SUMS
           adb install app-debug.apk
           for attempt in 1 2; do
