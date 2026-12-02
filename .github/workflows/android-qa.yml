@@ -49,3 +49,28 @@ jobs:
             mobile/build/app/outputs/flutter-apk/app-debug.apk
             mobile/build/app/outputs/flutter-apk/SHA256SUMS
             mobile/build/app/outputs/flutter-apk/AMBIENTE.txt
+      - name: Install and reopen the packaged app on Android 30
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
+          "$sdk/sdkmanager" 'emulator' 'platform-tools' 'system-images;android-30;default;x86_64' >/dev/null
+          echo no | "$sdk/avdmanager" create avd -n junta11-qa -k 'system-images;android-30;default;x86_64'
+          sudo chmod a+rw /dev/kvm
+          "$ANDROID_HOME/emulator/emulator" -avd junta11-qa -no-window -no-audio \
+            -no-boot-anim -no-snapshot -gpu swiftshader_indirect -no-metrics > "$RUNNER_TEMP/android-emulator.log" 2>&1 &
+          emulator_pid=$!
+          trap 'kill "$emulator_pid" 2>/dev/null || true' EXIT
+          timeout 180 adb wait-for-device
+          timeout 240 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
+          adb shell input keyevent 82
+          cd build/app/outputs/flutter-apk
+          sha256sum -c SHA256SUMS
+          adb install app-debug.apk
+          for attempt in 1 2; do
+            adb shell am force-stop ar.junta11.junta11
+            adb shell am start -W -n ar.junta11.junta11/.MainActivity | tee "$RUNNER_TEMP/android-launch.log"
+            grep -q '^Status: ok' "$RUNNER_TEMP/android-launch.log"
+            sleep 3
+            adb shell pidof ar.junta11.junta11
+          done
