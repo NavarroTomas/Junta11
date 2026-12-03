@@ -205,7 +205,8 @@ body:has(.leagueDrawer[open]){overflow:hidden}
 .themed .rowActions button.deleteActive{background:#af2530;border-color:#af2530;color:white}
 .deletePrompt{padding:6px 10px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 3px 10px #0001;white-space:normal}
 
-.themed .adminCard.featuredCard{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.themed .adminCard.featuredCard{background:#F06A3D;border-color:#F06A3D;color:#191919}
+.themed .adminCard[data-action="add-player"]{background:#A83918;border-color:#A83918;color:white}
 .themed .adminCard.featuredCard:hover{box-shadow:inset 0 0 0 2px currentColor}
 
 .matchWizard{margin:0 auto;width:min(100%,680px);min-height:62dvh;display:flex;flex-direction:column;justify-content:center;gap:20px;padding:32px clamp(4px,3vw,28px);font-size:17px}
@@ -268,12 +269,24 @@ body:has(.leagueDrawer[open]){overflow:hidden}
 /* Keep a wide standings table scrollable inside its own panel on narrow screens. */
 .twoColumns > .panel { min-width: 0; }
 
-.themed .leagueActions {display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px clamp(16px,4vw,56px);border-bottom:1px solid var(--line);background:var(--surface-raised)}
+.themed .leagueActions {display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px clamp(16px,4vw,56px);border-bottom:1px solid var(--line);background:var(--surface)}
 .themed .leagueActions :is(a,button){display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
 .themed .leagueActions .returnAction {background:#F06A3D;color:#191919;border-color:#F06A3D;font-weight:700}
-.themed .leagueActions .leagueAction,.themed .publicLeague .publicTabs button[aria-current=page],.themed .publicLeague .manageLink,.themed .adminRoot .featuredCard{background:var(--league-primary);color:var(--league-ink);border-color:var(--league-primary);box-shadow:none}
+.themed .leagueActions .leagueAction,.themed .publicLeague .publicTabs button[aria-current=page],.themed .publicLeague .manageLink{background:var(--league-primary);color:var(--league-ink);border-color:var(--league-primary);box-shadow:none}
 .themed .publicLeague .publicHero{border-top:5px solid var(--league-primary);background:linear-gradient(115deg,color-mix(in srgb,var(--league-primary) 13%,var(--surface)),var(--surface));padding-inline:clamp(16px,3vw,36px)}
 .themed .publicLeague .badge,.themed .publicLeague .monogram{background:var(--league-secondary);color:var(--secondary-ink)}
 .themed .publicLeague .publicHeroAside,.themed .adminRoot .adminHeading{border-inline-start:4px solid var(--league-secondary);padding-inline-start:16px}
 .themed .publicLeague .table th{background:color-mix(in srgb,var(--league-primary) 16%,var(--surface))}
 .themed .redRemoval{margin-left:auto;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--ink);font-size:22px}
+
+.themed .adminRoot :is(button:enabled,a[href]):active,
+.themed .leagueActions :is(button:enabled,a[href]):active {
+  filter: brightness(.86);
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .themed .adminRoot :is(button:enabled,a[href]):active,
+  .themed .leagueActions :is(button:enabled,a[href]):active {
+    scale: .97;
+  }
+}

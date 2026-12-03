@@ -11,6 +11,7 @@ export default function AdministrationMenu({name,teams,onSelect}:{name:string;te
   <nav className={s.adminGrid} aria-label="Administración">
     {cards.map(item=><button type="button" key={item.label}
       className={actions.includes(item) ? `${s.adminCard} ${s.featuredCard}` : s.adminCard}
+      data-action={item.label === "Agregar jugador" ? "add-player" : undefined}
       onClick={()=>onSelect(item.label)}>
       <ModuleIcon index={item.icon}/><span>{item.label}</span>
     </button>)}
