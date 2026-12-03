@@ -1,6 +1,6 @@
 # Junta11
 
-Junta11 reúne una landing de once escenas y una plataforma para organizar ligas de fútbol amateur. La versión publicada está en https://junta11.vercel.app. La experiencia original de Gestioná tu Liga sigue disponible en `/local`, con sus ligas de prueba, tutorial, datos del navegador y acceso a las pantallas de APA.
+Junta11 reúne una landing de once escenas y una plataforma para organizar ligas de fútbol amateur. La versión publicada está en https://junta11.vercel.app.
 
 ## Ejecutar en Windows
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Abrí http://localhost:3000. Usá `/demo` para recorrer una liga con datos de ejemplo y `/local/login` para crear y administrar ligas guardadas en el navegador. La portada original está en `/local` y las ligas locales existentes se encuentran en `/local/mis-ligas`.
+Abrí http://localhost:3000. Ingresá desde `/login` y accedé a tus ligas desde `/mis-ligas`.
 
 `npm run dev` compila la plataforma del navegador al iniciar. Para reflejar cambios en `src/platform`, `src/components/platform-v1` o `src/lib/platform` con el servidor encendido, ejecutá `npm run build:browser` y recargá el navegador.
 
@@ -30,7 +30,7 @@ npm start
 - La experiencia original conserva `/liga`, `/liga/login`, `/liga/registro`, `/admin` y el resto de sus rutas. Los enlaces anteriores a `/mis-ligas/:leagueId` siguen abriendo la liga local.
 - La plataforma publicada se conecta al proyecto de Supabase declarado en `src/platform/public-config.json`. El archivo contiene la URL y la clave pública del navegador. Las operaciones con una sesión real modifican esa base. Las credenciales y variables del código de servidor se configuran aparte.
 - Los retornos de registro y recuperación usan el origen desde el que se abrió la plataforma. Para probar esos correos en localhost, ese origen debe estar autorizado en Supabase Auth. La migración incremental está en `supabase/migrations`.
-- La app móvil sigue pausada.
+- La app Android está en fase de aceptación. La [guía de instalación y prueba](mobile/README.md) describe cómo identificar el APK y comprobar la sincronización con la web.
 
 Consultá [QA vigente](docs/QA-current.md), [historial de publicación](docs/published-release-history.md) y [demo local sobre APA](docs/local-league-demo.md).
 

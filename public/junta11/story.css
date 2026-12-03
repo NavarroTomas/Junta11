@@ -66,3 +66,5 @@ html[data-theme=light] .action:hover{background:#191919;color:#fff;border-color:
 
 #landing-admin{position:absolute;right:0;top:50%;transform:translateY(-50%);border-radius:999px;padding:10px 16px;background:#a83918;color:white;font-size:14px;font-weight:600}
 @media(max-width:520px){#landing-admin{top:100%;transform:none}}
+
+html[data-theme="dark"] body{background:#17191c;--orange:#F06A3D}html[data-theme="dark"] #landing-admin{background:#F06A3D;color:#191919}#scene-login[hidden]{display:none}

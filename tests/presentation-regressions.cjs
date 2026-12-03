@@ -22,7 +22,7 @@ const sample=exampleLeague();
 assert.equal(playerSummary(sample,'p0').played,1);
 assert.equal(playerSummary(sample,'p0').goals,1);
 assert.equal(playerSummary({...sample,stats:[...sample.stats,{...sample.stats[0],match_id:'m2',goals:99}]},'p0').goals,1,'Scheduled matches do not inflate player stats');
-assert.equal(profilePath(sample,'jugadores','p0'),'/demo/jugadores/p0');
+assert.equal(profilePath(sample,'jugadores','p0'),`/liga/${sample.league.slug}/jugadores/p0`);
 for(const [kind,id] of [['equipos','t0'],['jugadores','p0'],['partidos','m0'],['noticias','n0']]){
  const html=render(React.createElement(Profile,{data:sample,view:{kind,id}}));assert.ok(html.includes('Ver liga'));assert.ok(!html.includes('No encontramos esta ficha'));
 }
@@ -55,3 +55,24 @@ const PickerByPosition = require('../src/components/platform-v1/ParticipantPicke
 const grouped = render(React.createElement(PickerByPosition,{players:[{id:'x',name:'Ana',position:'Arquero'},{id:'y',name:'Juan',position:''}],selected:['x'],onChange(){}}));
 assert.ok(grouped.includes('Arquero') && grouped.includes('Sin definir') && grouped.includes('1 de 2 seleccionados'));
 assert.ok(render(React.createElement(Entities,{...quickProps,kind:'players'})).includes('<form'));
+
+const {withResultNews} = require('../src/lib/platform/result-news.ts');
+const recap = (home_score,away_score,status='completed') => {
+ const matches = [{...sample.matches[0],home_score,away_score,status}];
+ const result = withResultNews({...sample,matches});
+ assert.ok(result.news.some(n => n.id === 'n0'));
+ return result.news.filter(n => n.id === 'resultado-m0');
+};
+assert.match(recap(0,0)[0].title,/sin goles/);
+assert.match(recap(2,2)[0].title,/empataron 2 a 2/);
+assert.match(recap(1,2)[0].title,/Barrio Norte le ganó a Los Pinos/);
+assert.match(recap(4,1)[0].title,/Goleada de Los Pinos/);
+assert.equal(recap(4,1)[0].id,recap(1,2)[0].id);
+assert.equal(recap(null,null,'scheduled').length,0);
+assert.equal(recap(1,null).length,0);
+
+const NewsManager = require('../src/components/platform-v1/NewsManager.tsx').default;
+const managedNews = render(React.createElement(NewsManager,quickProps));
+assert.ok(managedNews.includes("Noticias automáticas"));
+assert.ok(managedNews.includes(profilePath(sample,"noticias","resultado-m0")));
+assert.equal((managedNews.match(/>Editar<\/button>/g)||[]).length,sample.news.length);

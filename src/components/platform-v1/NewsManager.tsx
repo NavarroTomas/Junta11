@@ -5,12 +5,14 @@ import { removeEntity, saveEntity, uploadImage } from "@/lib/platform/api";
 import { messageFor } from "@/lib/platform/client";
 import { Notice } from "./ui";
 import { NewsCards } from "./LeagueViews";
+import { resultNews } from "@/lib/platform/result-news";
 import s from "./platform.module.css";
 export default function NewsManager({ data, onChanged }: {
     data: LeagueBundle;
     onChanged: () => Promise<void>;
 }) {
     const [editing, setEditing] = useState<Partial<News> | null>(null), [image, setImage] = useState<File | null>(null), [busy, setBusy] = useState(false), [error, setError] = useState(""), [deleting, setDeleting] = useState<string | null>(null);
+    const recaps = resultNews(data).sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
     async function save(e: React.FormEvent) { e.preventDefault(); if (!editing)
         return; setBusy(true); setError(""); try {
         let url = editing.image_url;
@@ -40,5 +42,8 @@ export default function NewsManager({ data, onChanged }: {
     finally {
         setBusy(false);
     } }}>Eliminar noticia</button><button className={s.textButton} onClick={() => setDeleting(null)}>Cancelar</button></div></div>}
-    <div style={{ marginTop: 25 }}><NewsCards data={data}/></div></section>;
+    <div style={{ marginTop: 25 }}>{data.news.some(n => n.published) && <NewsCards data={data}/>}</div>
+    <h2>Noticias automáticas</h2>
+    {recaps.length ? <NewsCards data={{...data, news:recaps}}/> : <p>Cuando guardes el resultado de un partido, su crónica aparecerá acá y en la página de la liga.</p>}
+    </section>;
 }

@@ -264,3 +264,16 @@ body:has(.leagueDrawer[open]){overflow:hidden}
 .themed .matchTeams{font-size:clamp(17px,1.8vw,23px)}
 .themed .matchActions button.resultAction{background:var(--accent);color:var(--surface);border-color:var(--accent);font-weight:650}
 .themed .panelTitle h2{font-size:clamp(21px,2.5vw,29px)}
+
+/* Keep a wide standings table scrollable inside its own panel on narrow screens. */
+.twoColumns > .panel { min-width: 0; }
+
+.themed .leagueActions {display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px clamp(16px,4vw,56px);border-bottom:1px solid var(--line);background:var(--surface-raised)}
+.themed .leagueActions :is(a,button){display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+.themed .leagueActions .returnAction {background:#F06A3D;color:#191919;border-color:#F06A3D;font-weight:700}
+.themed .leagueActions .leagueAction,.themed .publicLeague .publicTabs button[aria-current=page],.themed .publicLeague .manageLink,.themed .adminRoot .featuredCard{background:var(--league-primary);color:var(--league-ink);border-color:var(--league-primary);box-shadow:none}
+.themed .publicLeague .publicHero{border-top:5px solid var(--league-primary);background:linear-gradient(115deg,color-mix(in srgb,var(--league-primary) 13%,var(--surface)),var(--surface));padding-inline:clamp(16px,3vw,36px)}
+.themed .publicLeague .badge,.themed .publicLeague .monogram{background:var(--league-secondary);color:var(--secondary-ink)}
+.themed .publicLeague .publicHeroAside,.themed .adminRoot .adminHeading{border-inline-start:4px solid var(--league-secondary);padding-inline-start:16px}
+.themed .publicLeague .table th{background:color-mix(in srgb,var(--league-primary) 16%,var(--surface))}
+.themed .redRemoval{margin-left:auto;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--ink);font-size:22px}

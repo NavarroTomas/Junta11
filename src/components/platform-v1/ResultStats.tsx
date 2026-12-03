@@ -47,8 +47,8 @@ export default function ResultStats({data, match, stats, onChange}: Props) {
                     </select>
                     {recorded.map(p=><label key={p.id} className={s.resultPlayer}>
                         <Monogram name={p.name} image={p.photo_url}/><strong>{p.name}</strong>
-                        <input aria-label={label+" de "+p.name} type="number" min={key==="rating"?1:0} max={max} step={key==="rating"?0.1:1}
-                            value={current.get(p.id)?.[key] ?? ""} onChange={e=>assign(p.id,side,key,e.target.value===""&&key==="rating"?null:Number(e.target.value))}/>
+                        {key==="red_cards" ? <button className={s.redRemoval} type="button" aria-label={"Quitar roja de "+p.name} onClick={()=>assign(p.id,side,key,0)}>×</button> : <input aria-label={label+" de "+p.name} type="number" min={key==="rating"?1:0} max={max} step={key==="rating"?0.1:1}
+                            value={current.get(p.id)?.[key] ?? ""} onChange={e=>assign(p.id,side,key,e.target.value===""&&key==="rating"?null:Number(e.target.value))}/>}
                     </label>)}
                 </details>;
             })}

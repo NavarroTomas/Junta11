@@ -1,0 +1,50 @@
+const assert = require('node:assert/strict');
+const ts=require('typescript');
+const fs = require('node:fs');
+require.extensions['.ts']=(mod,file)=>mod._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,file);
+const {expired, idleLimit, absoluteLimit, validHandoff} = require('../../src/lib/platform/session.ts');
+const start = 1_000_000;
+assert.ok(!expired(start,start,start+idleLimit-1));
+assert.ok(expired(start,start,start+idleLimit));
+assert.ok(expired(start,start+absoluteLimit-1,start+absoluteLimit));
+assert.ok(expired(start,NaN,start));
+assert.ok(expired(start,start-1,start));
+assert.ok(expired(start,start+2,start));
+const handoff=JSON.stringify(['/mis-ligas',start]);
+assert.ok(validHandoff(handoff,'/mis-ligas',start+100));
+for(const raw of [null,'invalid', JSON.stringify({}), '[]']) assert.ok(!validHandoff(raw,'/mis-ligas',start));
+assert.ok(!validHandoff(handoff,'/panel',start+1));
+assert.ok(!validHandoff(handoff,'/mis-ligas',start+8000));
+console.log('PASS admin clock, one-use navigation handoff boundaries');
+
+const vm = require('node:vm');
+const storage = () => {
+ const values = new Map();
+ return {getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key,value), removeItem: key => values.delete(key)};
+};
+const sessionStorage = storage(), localStorage = storage();
+const source = ts.transpileModule(fs.readFileSync(require.resolve('../../src/lib/platform/session.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+function page(path, type='navigate') {
+ const events = {}, exports = {}, location = new URL(path,'https://junta11.test');
+ const window = {location, sessionStorage, localStorage, addEventListener: (name,handler) => (events[name] ??= []).push(handler), setInterval(){}};
+ vm.runInNewContext(source,{exports,window,location,sessionStorage,URL,crypto:require('node:crypto').webcrypto,performance:{getEntriesByType:()=>[{type}]},document:{addEventListener(){}}});
+ return {...exports.tabSession(),navigate:exports.allowTabNavigation,hide:()=>events.pagehide.forEach(fn=>fn())};
+}
+let current = page('/login');
+const key = current.sessionKey;
+current.setItem(key,'initial');
+current.setItem(key,'rotated');
+assert.equal(sessionStorage.getItem(key),null);
+current.navigate('/mis-ligas');
+current.hide();
+current = page('/mis-ligas');
+assert.equal(current.getItem(key),'rotated');
+assert.equal(sessionStorage.getItem(key),null);
+current.hide();
+assert.equal(page('/mis-ligas').getItem(key),null,'Closing and restoring the tab must require authentication');
+current = page('/login');
+current.setItem(key,'new');
+current.navigate('/mis-ligas');
+current.hide();
+assert.equal(page('/mis-ligas','reload').getItem(key),null,'Browser restoration must reject a stale transfer');
+console.log('PASS in-memory refresh, one-time transfer and restored tab rejection');

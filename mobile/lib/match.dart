@@ -287,13 +287,46 @@ class _ResultState extends State<MatchResult> {
       return;
     }
     if (busy) return;
-    setState(() => busy = true);
+    await persistResult(h, a);
+  }
+
+  Future<void> annul() async {
+    if (busy) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: const Text('¿Anular el resultado?'),
+        content: const Text(
+          'El partido volverá a programado. Se borrarán el marcador, '
+          'las participaciones y sus estadísticas.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: const Text('Conservar resultado'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: const Text('Confirmar anulación'),
+          ),
+        ],
+      ),
+    );
+    if (mounted && confirmed == true) await persistResult(null, null);
+  }
+
+  Future<void> persistResult(int? homeScore, int? awayScore) async {
+    if (busy) return;
+    setState(() {
+      busy = true;
+      error = '';
+    });
     try {
       await widget.api.rpc('save_match_result', {
         'p_match_id': widget.match['id'],
-        'p_home': h,
-        'p_away': a,
-        'p_players': stats,
+        'p_home': homeScore,
+        'p_away': awayScore,
+        'p_players': homeScore == null ? [] : stats,
       });
       if (mounted) Navigator.pop(context);
     } catch (e) {
@@ -395,5 +428,10 @@ class _ResultState extends State<MatchResult> {
       onPressed: busy ? null : save,
       child: const Text('Guardar resultado'),
     ),
+    if (widget.match['status'] == 'completed')
+      TextButton(
+        onPressed: busy ? null : annul,
+        child: const Text('Anular resultado'),
+      ),
   ]);
 }

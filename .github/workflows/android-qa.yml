@@ -1,0 +1,95 @@
+name: Android QA
+on:
+  pull_request:
+    paths: ['mobile/**', '.github/workflows/android-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install pinned Flutter
+        working-directory: ${{ runner.temp }}
+        run: |
+          git clone --depth 1 --branch 3.50.1 https://github.com/flutter/flutter.git flutter
+          test "$(git -C flutter rev-parse HEAD)" = ae9b586f34a8443573f82ef57c3bf914a908cbf7
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test --no-pub
+      - name: Build and identify APK
+        env:
+          QA_URL: ${{ vars.JUNTA11_TEST_SUPABASE_URL }}
+          QA_KEY: ${{ vars.JUNTA11_TEST_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          flutter build apk --debug --no-pub --dart-define=JUNTA11_ENV=test \
+            --dart-define=JUNTA11_TEST_SUPABASE_URL="$QA_URL" \
+            --dart-define=JUNTA11_TEST_SUPABASE_PUBLISHABLE_KEY="$QA_KEY"
+          cd build/app/outputs/flutter-apk
+          sha256sum app-debug.apk > SHA256SUMS
+          if [ -n "$QA_URL" ] && [ -n "$QA_KEY" ]; then
+            echo "QA configurado, comprobar acceso antes de QA-29." > AMBIENTE.txt
+          else
+            echo "Sin backend de QA. Este APK solo permite comprobar instalación y arranque." > AMBIENTE.txt
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Junta11-Android-QA-${{ github.sha }}
+          path: |
+            mobile/build/app/outputs/flutter-apk/app-debug.apk
+            mobile/build/app/outputs/flutter-apk/SHA256SUMS
+            mobile/build/app/outputs/flutter-apk/AMBIENTE.txt
+  emulator:
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Junta11-Android-QA-${{ github.sha }}
+          path: apk
+      - name: Install and reopen the packaged app on Android 30
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          "$sdk/sdkmanager" 'emulator' 'platform-tools' 'system-images;android-30;default;x86_64' >/dev/null
+          export ANDROID_USER_HOME="$RUNNER_TEMP/android-user"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          printf 'no\n' | "$sdk/avdmanager" create avd --force -n junta11-qa -p "$ANDROID_AVD_HOME/junta11-qa.avd" -k 'system-images;android-30;default;x86_64'
+          test -s "$ANDROID_AVD_HOME/junta11-qa.avd/config.ini"
+          # avdmanager and the emulator may use different defaults on hosted runners.
+          printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-30\n' "$ANDROID_AVD_HOME/junta11-qa.avd" > "$ANDROID_AVD_HOME/junta11-qa.ini"
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx junta11-qa
+          sudo chmod a+rw /dev/kvm
+          "$ANDROID_HOME/emulator/emulator" -avd junta11-qa -no-window -no-audio \
+            -no-boot-anim -no-snapshot -gpu swiftshader_indirect -no-metrics > "$RUNNER_TEMP/android-emulator.log" 2>&1 &
+          emulator_pid=$!
+          trap 'kill "$emulator_pid" 2>/dev/null || true' EXIT
+          adb version
+          timeout 180 adb wait-for-device || { tail -40 "$RUNNER_TEMP/android-emulator.log"; exit 1; }
+          timeout 240 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
+          adb shell input keyevent 82
+          cd apk
+          sha256sum -c SHA256SUMS
+          adb install app-debug.apk
+          for attempt in 1 2; do
+            adb shell am force-stop ar.junta11.junta11
+            adb shell am start -W -n ar.junta11.junta11/.MainActivity | tee "$RUNNER_TEMP/android-launch.log"
+            grep -q '^Status: ok' "$RUNNER_TEMP/android-launch.log"
+            sleep 3
+            adb shell pidof ar.junta11.junta11
+          done

@@ -106,7 +106,7 @@ export default function Onboarding() {
         if(data.user.identities?.length===0)throw new Error("Si ya tenés una cuenta, ingresá o recuperá tu contraseña.");
         setPassword("");
         if (data.session) {
-            await create();
+            router.replace("/crear-liga");
         }
         else {
             setPendingEmail(true);

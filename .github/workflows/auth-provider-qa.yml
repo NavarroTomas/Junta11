@@ -1,0 +1,37 @@
+name: Local Supabase MFA
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/auth-provider-qa.yml'
+      - 'tests/admin-session/**'
+      - 'supabase/migrations/*admin_mfa.sql'
+      - 'src/lib/platform/session.ts'
+      - 'src/components/platform-v1/AdminGate.tsx'
+permissions:
+  contents: read
+jobs:
+  auth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.75.0
+      - name: Start an isolated Auth and Data API
+        run: |
+          mkdir -p "$RUNNER_TEMP/mfa/supabase/migrations"
+          cp tests/admin-session/supabase-local.toml "$RUNNER_TEMP/mfa/supabase/config.toml"
+          cp tests/admin-session/local-app.sql "$RUNNER_TEMP/mfa/supabase/migrations/20261201000000_fixture.sql"
+          cp supabase/migrations/20261201000100_admin_mfa.sql "$RUNNER_TEMP/mfa/supabase/migrations/"
+          supabase start --workdir "$RUNNER_TEMP/mfa" -x studio,realtime,storage-api,imgproxy,postgres-meta,edge-runtime,logflare,vector,supavisor > "$RUNNER_TEMP/mfa-start.log"
+      - name: Verify normal sign-in and TOTP against Supabase
+        run: |
+          LOCAL_ANON_KEY="$(supabase status --workdir "$RUNNER_TEMP/mfa" -o json | jq -er '.ANON_KEY')"
+          export LOCAL_ANON_KEY
+          node tests/admin-session/provider.mjs
