@@ -25,7 +25,6 @@ export default function LeagueNavigation({ signedIn, panelId, teams, onSection }
         <nav aria-label="Junta11">{signedIn && <h2>Junta11</h2>}
           <Link href="/#historia">La plataforma</Link>
           <Link href="/#como-funciona">Cómo funciona</Link>
-          <Link href="/demo">Ver una liga</Link>
           <Link href={signedIn ? "/crear-liga" : "/registro"}>Crear mi liga</Link>
           {!signedIn && <Link href="/login">Iniciar sesión</Link>}
         </nav>

@@ -76,14 +76,14 @@ const action = document.getElementById('scene-action');
 const stage = document.querySelector('.stage');
 const poses = [
   [82,48,'Crear mi liga','registro'],
-  [18,38,'Ver una liga','demo'],
+  [18,38,'Crear mi liga','registro'],
   [82,65,'Organizar mi grupo','registro'],
   [19,66,'Preparar mi liga','registro'],
   [82,38,'Elegir mi modalidad','registro'],
   [18,46,'Organizar mis partidos','registro'],
-  [81,65,'Ver una liga pública','demo'],
+  [81,65,'Crear mi liga','registro'],
   [18,35,'Empezar con mi equipo','registro'],
-  [82,47,'Ver cómo se organiza','demo'],
+  [82,47,'Crear mi liga','registro'],
   [19,64,'Crear mi competencia','registro'],
   [82,43,'Empezar mi liga','registro'],
 ];
@@ -388,6 +388,7 @@ function render(frame) {
   illustration.style.setProperty('--figure-y',`${figureY}%`);
   illustration.style.setProperty('--mobile-x',`${composition.mobileFigure[0]}%`);
   action.hidden = false;
+  document.getElementById('scene-login').hidden = frame !== 0;
   action.textContent = pose[2];
   action.href = `/${pose[3]}`;
   revealCopy(frame);

@@ -27,7 +27,7 @@ export function Header({ account = false, menu }: {
     }
     catch (e) {
         setError(messageFor(e));
-    } }}>Cerrar sesión</button></> : <><Link href="/demo" className={s.hideMobile}>Ver ejemplo</Link><Link href="/login">Ingresar</Link><Link href="/registro" className={s.buttonSmall}>Crear mi liga </Link></>}<ThemeToggle/></nav></header>{error && <Notice error>{error}</Notice>}</>;
+    } }}>Cerrar sesión</button></> : <><Link href="/login">Ingresar</Link><Link href="/registro" className={s.buttonSmall}>Crear mi liga </Link></>}<ThemeToggle/></nav></header>{error && <Notice error>{error}</Notice>}</>;
 }
 export function usePlatformSession(attempt = 0) {
     const configured = isPlatformConfigured();

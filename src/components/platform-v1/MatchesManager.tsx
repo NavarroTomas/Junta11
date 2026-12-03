@@ -32,6 +32,10 @@ export default function MatchesManager({ data, onChanged, startCreating=false, a
     } | null>(null);
     const [homeScore, setHomeScore] = useState(""), [awayScore, setAwayScore] = useState(""), [stats, setStats] = useState<MatchPlayer[]>([]), [busy, setBusy] = useState(false), [error, setError] = useState(""), [success, setSuccess] = useState("");
     const friends = data.league.mode === "players",activeTeams=data.teams.filter(t=>t.is_active!==false);
+    const usedRounds = data.matches.map(match => match.round);
+    const plannedRounds = (activeTeams.length + activeTeams.length % 2 - 1) * (data.league.format === "double_round_robin" ? 2 : 1);
+    const lastRound = Math.min(10000, Math.max(1, plannedRounds, ...usedRounds.map(n=>n+1), round));
+    const roundPicker = <select value={round} onChange={event=>setRound(Number(event.target.value))}>{Array.from({length:lastRound},(_,i)=><option key={i+1} value={i+1}>Fecha {i+1}</option>)}</select>;
     async function action(fn: () => Promise<void>, message: string) { setBusy(true); setError(""); setSuccess(""); try {
         await fn();
         await onChanged();
@@ -110,7 +114,7 @@ export default function MatchesManager({ data, onChanged, startCreating=false, a
             <p className={s.stepCount}>Paso {step} de 3</p>
             <h2 ref={stepHeading} tabIndex={-1}>{["¿Cuándo se juega?", "¿Quiénes juegan?", "Detalles del partido"][step - 1]}</h2>
             {step === 1 && <label className={s.field}>Día y hora de Argentina (opcional)
-                <input type="datetime-local" value={when} onChange={event => setWhen(event.target.value)}/>
+                <input type="datetime-local" onClick={event => { try { event.currentTarget.showPicker?.(); } catch { /* Native input remains keyboard accessible. */ } }} value={when} onChange={event => setWhen(event.target.value)}/>
             </label>}
             {step === 2 && (friends ? <>
                 <ParticipantPicker players={data.players} selected={participants} onChange={ids => {setParticipants(ids);setSplit(null);}}/>
@@ -148,7 +152,7 @@ export default function MatchesManager({ data, onChanged, startCreating=false, a
                 </>}
                 <details><summary>Cancha y jornada</summary><div className={s.formRow}>
                     <label className={s.field}>Cancha (opcional)<input maxLength={160} value={venue} onChange={event=>setVenue(event.target.value)}/></label>
-                    <label className={s.field}>Jornada<input type="number" required min={1} max={10000} value={round} onChange={event=>setRound(Number(event.target.value))}/></label>
+                    <label className={s.field}>Jornada{roundPicker}</label>
                 </div></details>
             </>}
             {error && <Notice error>{error}</Notice>}
@@ -166,7 +170,7 @@ export default function MatchesManager({ data, onChanged, startCreating=false, a
  {form && <form className={s.editor} onSubmit={submitMatch}><h3>{schedule ? "Editar programación" : "Programar partido"}</h3>
  {friends && <><div className={s.formRow}><label className={s.field}>Nombre del equipo A<input required maxLength={80} value={homeName} onChange={e => setHomeName(e.target.value)}/></label><label className={s.field}>Nombre del equipo B<input required maxLength={80} value={awayName} onChange={e => setAwayName(e.target.value)}/></label></div>
  </>}
- <div className={s.formRow} style={{ marginTop: 16 }}><label className={s.field}>Día y hora (opcional)<input type="datetime-local" value={when} onChange={e => setWhen(e.target.value)}/></label><label className={s.field}>Cancha (opcional)<input maxLength={160} value={venue} onChange={e => setVenue(e.target.value)}/></label><label className={s.field}>Número de fecha<input type="number" required min={1} max={10000} value={round} onChange={e => setRound(Number(e.target.value))}/></label></div><p className={s.help}>Los horarios se muestran en hora de Argentina.</p><div className={s.editorActions}><button className={s.buttonSmall} disabled={busy}>{busy ? "Guardando…" : "Guardar partido"}</button><button type="button" className={s.textButton} onClick={() => setForm(false)}>Cancelar</button></div></form>}
+ <div className={s.formRow} style={{ marginTop: 16 }}><label className={s.field}>Día y hora (opcional)<input type="datetime-local" onClick={event => { try { event.currentTarget.showPicker?.(); } catch { /* Native input remains keyboard accessible. */ } }} value={when} onChange={e => setWhen(e.target.value)}/></label><label className={s.field}>Cancha (opcional)<input maxLength={160} value={venue} onChange={e => setVenue(e.target.value)}/></label><label className={s.field}>Fecha de la competencia{roundPicker}</label></div><p className={s.help}>Los horarios se muestran en hora de Argentina.</p><div className={s.editorActions}><button className={s.buttonSmall} disabled={busy}>{busy ? "Guardando…" : "Guardar partido"}</button><button type="button" className={s.textButton} onClick={() => setForm(false)}>Cancelar</button></div></form>}
  {deleting && <div className={s.confirmation}><p>¿Eliminar {matchLabel(deleting, "home", data)} vs. {matchLabel(deleting, "away", data)}? También se eliminarán sus estadísticas y se recalcularán las posiciones.</p><div className={s.wrap}><button className={s.danger} disabled={busy} onClick={() => action(async () => { await removeEntity("matches", deleting.id, data.league.id); setDeleting(null); }, "Partido eliminado.")}>Eliminar partido</button><button className={s.textButton} onClick={() => setDeleting(null)}>Cancelar</button></div></div>}
  <MatchCalendar data={data} actions={m => <><button onClick={() => openForm(m)}>Programación</button><button className={s.resultAction} onClick={() => openResult(m)}>{m.status === "completed" ? "Editar resultado" : "Cargar resultado"}</button>{m.status === "completed" && <button disabled={busy} onClick={() => action(async () => { await saveResult(m.id, null, null, []); }, "El resultado fue anulado y sus estadísticas se retiraron.")}>Anular resultado</button>}<button onClick={() => setDeleting(m)}>Eliminar</button></>}/>
  </section>;

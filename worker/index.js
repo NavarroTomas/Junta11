@@ -6,9 +6,12 @@ export default {async fetch(request){
  const url=new URL(request.url);
  if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405,headers:{Allow:'GET, HEAD'}});
  let pathname;try{pathname=decodeURIComponent(url.pathname);}catch{return new Response('Invalid path',{status:400});}
+ if(/^\/(admin|local)(\/|$)/.test(pathname)||/^\/mis-ligas\/.+/.test(pathname)||pathname==='/liga')return Response.redirect(new URL('/mis-ligas',url),307);
+ if(/^\/demo(\/|$)/.test(pathname))return Response.redirect(new URL('/',url),307);
+ if(['/liga/login','/liga/registro'].includes(pathname))return Response.redirect(new URL(pathname.slice(5),url),307);
+ if(['/favicon.ico','/icon.png'].includes(pathname))return Response.redirect(new URL('/junta11/j11.svg',url),307);
  let key=pathname==='/'?'/junta11/index.html':pathname;
- if(['/login','/registro','/crear-liga','/recuperar','/mis-ligas','/demo'].includes(pathname.replace(/\/$/,'')))key='/junta11/platform.html';
- if(/^\/demo\/(?:equipos|jugadores|partidos|noticias)\/[^/]+\/?$/.test(pathname))key='/junta11/platform.html';
+ if(['/login','/registro','/crear-liga','/recuperar','/mis-ligas'].includes(pathname.replace(/\/$/,'')))key='/junta11/platform.html';
  if(/^\/panel\/[0-9a-f-]{36}\/?$/i.test(pathname)||/^\/(?:liga|l)\/[^/]+(?:\/(?:equipos|jugadores|partidos|noticias)\/[^/]+)?\/?$/.test(pathname))key='/junta11/platform.html';
  const asset=ASSETS[key];
  if(!asset)return new Response('Página no encontrada',{status:404,headers:{'Content-Type':'text/plain; charset=utf-8'}});

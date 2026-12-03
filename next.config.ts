@@ -46,16 +46,29 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: process.cwd(),
   },
+  async redirects() {
+    return [
+      { source: "/admin/:path*", destination: "/mis-ligas", permanent: false },
+      { source: "/demo/:path*", destination: "/", permanent: false },
+      { source: "/local/:path*", destination: "/mis-ligas", permanent: false },
+      { source: "/liga", destination: "/mis-ligas", permanent: false },
+      { source: "/liga/login", destination: "/login", permanent: false },
+      { source: "/liga/registro", destination: "/registro", permanent: false },
+      { source: "/mis-ligas/:id", destination: "/mis-ligas", permanent: false },
+      { source: "/favicon.ico", destination: "/junta11/j11.svg", permanent: false },
+      { source: "/icon.png", destination: "/junta11/j11.svg", permanent: false },
+    ];
+  },
   async rewrites() {
     const platform = "/junta11/platform.html";
     return [
       { source: "/", destination: "/junta11/index.html" },
-      ...["login", "registro", "crear-liga", "recuperar", "mis-ligas", "demo"].map(
+      ...["login", "registro", "crear-liga", "recuperar", "mis-ligas"].map(
         (route) => ({ source: `/${route}`, destination: platform }),
       ),
       { source: "/panel/:id([0-9a-fA-F-]{36})", destination: platform },
       { source: "/:prefix(liga|l)/:slug", destination: platform },
-      ...["/:prefix(liga|l)/:slug", "/demo"].map((prefix) => ({
+      ...["/:prefix(liga|l)/:slug"].map((prefix) => ({
         source: `${prefix}/:kind(equipos|jugadores|partidos|noticias)/:id`,
         destination: platform,
       })),

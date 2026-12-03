@@ -1,7 +1,7 @@
 import type {LeagueBundle} from "./types";
 export type ProfileKind="equipos"|"jugadores"|"partidos"|"noticias";
 export type ProfileView={kind:ProfileKind;id:string};
-export function leaguePath(data:LeagueBundle){return data.league.id==="example"?"/demo":`/liga/${encodeURIComponent(data.league.slug)}`;}
+export function leaguePath(data:LeagueBundle){return `/liga/${encodeURIComponent(data.league.slug)}`;}
 export function profilePath(data:LeagueBundle,kind:ProfileKind,id:string){return `${leaguePath(data)}/${kind}/${encodeURIComponent(id)}`;}
 export function playerSummary(data:LeagueBundle,id:string){
  const matches=new Map(data.matches.filter(match=>match.status==="completed").map(match=>[match.id,match]));

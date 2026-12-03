@@ -54,12 +54,18 @@ export default function Manager({ leagueId }: {
     const initialCompetition=allData.competitions[0]?.id===selectedId;
     const l=data.league,played=data.matches.filter(m=>m.status==="completed").length;
     const publicUrl=`https://junta11.vercel.app/liga/${l.slug}`;
-    return <div className={s.adminRoot} style={{"--league-secondary":l.secondary_color,"--secondary-ink":inkFor(l.secondary_color)} as CSSProperties}><Header account menu={<LeagueNavigation signedIn panelId={l.id} teams={l.mode === "teams"} onSection={setTab} />}/>
+    return <div className={s.adminRoot} style={{"--league-primary":l.primary_color,"--league-ink":inkFor(l.primary_color),"--league-secondary":l.secondary_color,"--secondary-ink":inkFor(l.secondary_color)} as CSSProperties}><Header account menu={<LeagueNavigation signedIn panelId={l.id} teams={l.mode === "teams"} onSection={setTab} />}/>
+    <nav className={s.leagueActions} aria-label="Acciones de la liga">
+      {tab==="Menú" ? <Link href="/mis-ligas" className={s.returnAction}>← Volver</Link> : <button type="button" className={s.returnAction} onClick={()=>setTab("Menú")}>← Volver</button>}
+      {tab!=="Menú" && <Link href="/mis-ligas">Mis ligas</Link>}
+      <button type="button" onClick={()=>setTab("Menú")} aria-current={tab==="Menú"?"page":undefined}>Inicio de administración</button>
+      <Link href={`/liga/${l.slug}`} className={s.leagueAction}>Ver mi liga</Link>
+    </nav>
     {tab==="Menú"?<AdministrationMenu name={l.name} teams={l.mode==="teams"} onSelect={section=>{
         if(section==="Crear partido" && l.mode==="players") setSelection(allData.competitions[0]?.id ?? "");
         setTab(section);
     }}/>:
-    <main className={s.adminContent}><div className={s.adminToolbar}><button type="button" className={s.outline} onClick={()=>setTab("Menú")}>Administración</button><span>{l.name}</span><Link href={`/liga/${l.slug}`} className={s.outline}>Ver liga</Link></div>
+    <main className={s.adminContent}>
     <h1>{tab}</h1>
     {["Partidos","Crear partido","Estadísticas"].includes(tab)&&<CompetitionPicker data={allData} value={selectedId} onChange={setSelection}/>}
     {tab==="Equipos"&&<Entities data={allData} kind="teams" onChanged={refresh}/>}
