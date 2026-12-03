@@ -35,7 +35,7 @@ export default function MatchesManager({ data, onChanged, startCreating=false, a
     const usedRounds = data.matches.map(match => match.round);
     const plannedRounds = (activeTeams.length + activeTeams.length % 2 - 1) * (data.league.format === "double_round_robin" ? 2 : 1);
     const lastRound = Math.min(10000, Math.max(1, plannedRounds, ...usedRounds.map(n=>n+1), round));
-    const roundPicker = <select value={round} onChange={event=>setRound(Number(event.target.value))}>{Array.from({length:lastRound},(_,i)=><option key={i+1} value={i+1}>Fecha {i+1}</option>)}</select>;
+    const roundPicker = <select aria-label={schedule ? "Fecha de la competencia" : "Jornada"} value={round} onChange={event=>setRound(Number(event.target.value))}>{Array.from({length:lastRound},(_,i)=><option key={i+1} value={i+1}>Fecha {i+1}</option>)}</select>;
     async function action(fn: () => Promise<void>, message: string) { setBusy(true); setError(""); setSuccess(""); try {
         await fn();
         await onChanged();

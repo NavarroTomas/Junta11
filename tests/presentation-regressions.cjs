@@ -70,3 +70,9 @@ assert.match(recap(4,1)[0].title,/Goleada de Los Pinos/);
 assert.equal(recap(4,1)[0].id,recap(1,2)[0].id);
 assert.equal(recap(null,null,'scheduled').length,0);
 assert.equal(recap(1,null).length,0);
+
+const NewsManager = require('../src/components/platform-v1/NewsManager.tsx').default;
+const managedNews = render(React.createElement(NewsManager,quickProps));
+assert.ok(managedNews.includes("Noticias automáticas"));
+assert.ok(managedNews.includes(profilePath(sample,"noticias","resultado-m0")));
+assert.equal((managedNews.match(/>Editar<\/button>/g)||[]).length,sample.news.length);

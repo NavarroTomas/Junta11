@@ -1,7 +1,7 @@
 import {matchLabel} from "./domain";
 import type {LeagueBundle, News} from "./types";
 
-export function withResultNews(data: LeagueBundle): LeagueBundle {
+export function resultNews(data: LeagueBundle): News[] {
     const recaps: News[] = [];
     for (const match of data.matches) {
         const {home_score: h, away_score: a} = match;
@@ -15,5 +15,9 @@ export function withResultNews(data: LeagueBundle): LeagueBundle {
             body: `Fecha ${match.round}${tournament ? " de " + tournament.name : ""}. Resultado final: ${home} ${h} – ${a} ${away}.`,
             published: true, image_url: null, created_at: match.starts_at ?? match.created_at});
     }
-    return {...data, news: [...data.news, ...recaps].sort((a,b) => Date.parse(a.created_at)-Date.parse(b.created_at) || a.id.localeCompare(b.id))};
+    return recaps;
+}
+
+export function withResultNews(data: LeagueBundle): LeagueBundle {
+    return {...data, news: [...data.news, ...resultNews(data)].sort((a,b) => Date.parse(a.created_at)-Date.parse(b.created_at) || a.id.localeCompare(b.id))};
 }

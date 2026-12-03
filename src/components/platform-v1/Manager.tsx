@@ -53,7 +53,7 @@ export default function Manager({ leagueId }: {
     const selectedId=selectCompetitionId(allData,selection),data=competitionBundle(allData,selectedId);
     const initialCompetition=allData.competitions[0]?.id===selectedId;
     const l=data.league,played=data.matches.filter(m=>m.status==="completed").length;
-    const publicUrl=`https://junta11.vercel.app/liga/${l.slug}`;
+    const publicUrl = new URL(`/liga/${encodeURIComponent(l.slug)}`, window.location.origin).href;
     return <div className={s.adminRoot} style={{"--league-primary":l.primary_color,"--league-ink":inkFor(l.primary_color),"--league-secondary":l.secondary_color,"--secondary-ink":inkFor(l.secondary_color)} as CSSProperties}><Header account menu={<LeagueNavigation signedIn panelId={l.id} teams={l.mode === "teams"} onSection={setTab} />}/>
     <nav className={s.leagueActions} aria-label="Acciones de la liga">
       {tab==="Menú" ? <Link href="/mis-ligas" className={s.returnAction}>← Volver</Link> : <button type="button" className={s.returnAction} onClick={()=>setTab("Menú")}>← Volver</button>}
