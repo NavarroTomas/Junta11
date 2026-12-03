@@ -1,6 +1,6 @@
 # Junta11
 
-Junta11 reúne una landing de once escenas y una plataforma para organizar ligas de fútbol amateur. La versión publicada está en https://junta11.vercel.app.
+Junta11 es una plataforma para organizar ligas de fútbol amateur. La versión publicada está en https://junta11.vercel.app.
 
 ## Ejecutar en Windows
 
