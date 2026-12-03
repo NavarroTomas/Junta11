@@ -54,13 +54,12 @@ export default function Manager({ leagueId }: {
     const initialCompetition=allData.competitions[0]?.id===selectedId;
     const l=data.league,played=data.matches.filter(m=>m.status==="completed").length;
     const publicUrl = new URL(`/liga/${encodeURIComponent(l.slug)}`, window.location.origin).href;
-    return <div className={s.adminRoot} style={{"--league-primary":l.primary_color,"--league-ink":inkFor(l.primary_color),"--league-secondary":l.secondary_color,"--secondary-ink":inkFor(l.secondary_color)} as CSSProperties}><Header account menu={<LeagueNavigation signedIn panelId={l.id} teams={l.mode === "teams"} onSection={setTab} />}/>
+    return <div className={s.adminRoot} style={{"--league-primary":l.primary_color,"--league-ink":inkFor(l.primary_color),"--league-secondary":l.secondary_color,"--secondary-ink":inkFor(l.secondary_color)} as CSSProperties}><Header account menu={<LeagueNavigation signedIn panelId={l.id} teams={l.mode === "teams"} onSection={setTab} />} actions={
     <nav className={s.leagueActions} aria-label="Acciones de la liga">
       {tab==="Menú" ? <Link href="/mis-ligas" className={s.returnAction}>← Volver</Link> : <button type="button" className={s.returnAction} onClick={()=>setTab("Menú")}>← Volver</button>}
-      {tab!=="Menú" && <Link href="/mis-ligas">Mis ligas</Link>}
       <button type="button" onClick={()=>setTab("Menú")} aria-current={tab==="Menú"?"page":undefined}>Inicio de administración</button>
       <Link href={`/liga/${l.slug}`} className={s.leagueAction}>Ver mi liga</Link>
-    </nav>
+    </nav>}/>
     {tab==="Menú"?<AdministrationMenu name={l.name} teams={l.mode==="teams"} onSelect={section=>{
         if(section==="Crear partido" && l.mode==="players") setSelection(allData.competitions[0]?.id ?? "");
         setTab(section);

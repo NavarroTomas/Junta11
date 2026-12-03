@@ -1,11 +1,11 @@
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Inter:wght@400;500;600;700&display=swap');
-.theme{--surface:#fff;--surface-raised:#f7f7f5;--ink:#171917;--muted:#626762;--line:#d7dad5;--accent:#c33e16;min-height:100dvh;background:var(--surface);color:var(--ink);font-family:Inter,Arial,sans-serif;color-scheme:light;transition:background-color .25s,color .25s}
-.theme[data-theme=dark]{--surface:#17191c;--surface-raised:#22262b;--ink:#f3f0e8;--muted:#b0b6ae;--line:#495058;--accent:#F06A3D;color-scheme:dark}
+.theme{--surface:#fff;--surface-raised:#f7f7f5;--ink:#171917;--muted:#626762;--line:#d7dad5;--accent:#A83918;min-height:100dvh;background:var(--surface);color:var(--ink);font-family:Inter,Arial,sans-serif;color-scheme:light;transition:background-color .25s,color .25s}
+.theme[data-theme=dark]{--surface:#17191c;--surface-raised:#22262b;--ink:#f3f0e8;--muted:#b0b6ae;--line:#495058;color-scheme:dark}
 .theme,.theme *{font-family:Inter,Arial,sans-serif!important}
 .theme h1,.theme h1 *,.theme h2,.theme h2 *,.theme h3,.theme h3 *{font-family:'Bricolage Grotesque',Inter,sans-serif!important;font-weight:700;letter-spacing:-.035em;line-height:1.08}
 .header{height:108px;display:flex;justify-content:center;align-items:center;position:relative;padding:24px}
 .wordmark{font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:800;letter-spacing:-1px;line-height:1;color:var(--ink)}
-.wordmark span{color:var(--accent)}
+.wordmark span{color:#F06A3D}
 .theme .wordmark,.theme .wordmark *{font-family:'Barlow Condensed',sans-serif!important}
 .themeToggle{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--ink);width:40px;height:40px}
 .header .themeToggle{position:absolute;right:clamp(20px,4vw,56px)}
