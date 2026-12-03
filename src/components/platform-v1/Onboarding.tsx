@@ -1,4 +1,5 @@
 "use client";
+import {passwordHint, validNewPassword} from "@/lib/platform/password";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -95,8 +96,8 @@ export default function Onboarding() {
     const issue=validateDraft(draft)||registrationEmailError(email);
     if(issue){setError(issue);return;}
     if(!displayName.trim()){setError("Ingresá tu nombre de usuario.");setNameComplete(false);return;}
-    if (password.length < 10) {
-        setError("Usá una contraseña de al menos 10 caracteres.");
+    if (!validNewPassword(password)) {
+        setError(passwordHint);
         return;
     } registering.current=true; setBusy(true); setError(""); try {
         const { data, error } = await platformClient().auth.signUp({ email: normalizeEmail(email), password, options: { data: { display_name: displayName.trim() }, emailRedirectTo: `${window.location.origin}/crear-liga` } });
@@ -132,7 +133,7 @@ export default function Onboarding() {
             string
         ][]).filter(([key]) => draft.mode === "teams" || key === "friendly").map(([key, label], i) => <button type="button" key={key} className={s.choice} aria-pressed={draft.format === key} onClick={() => update({ format: key })}><strong>{label}</strong></button>)}</div></>}
  {step === 5 && <><div className={s.choices}>{palettes.map((p, i) => <button type="button" key={p.name} className={s.choice} aria-pressed={draft.primaryColor === p.primary && draft.secondaryColor === p.secondary} onClick={() => update({ primaryColor: p.primary, secondaryColor: p.secondary })}><span aria-hidden="true" style={{ background: p.primary, borderColor: p.secondary }}/><strong>{p.name}</strong></button>)}</div><div className={s.formRow} style={{ marginTop: 22 }}><div className={s.onboardField}><label htmlFor="primary-color">Color principal</label><input id="primary-color" type="color" value={draft.primaryColor} onChange={e => update({ primaryColor: e.target.value })}/></div><div className={s.onboardField}><label htmlFor="secondary-color">Color secundario</label><input id="secondary-color" type="color" value={draft.secondaryColor} onChange={e => update({ secondaryColor: e.target.value })}/></div></div></>}
- {step === 6 && <>{!user && <div className={s.onboardField}><label htmlFor="email">Correo electrónico</label><input id="email" type="email" required disabled={busy} autoCapitalize="none" spellCheck={false} autoComplete="email" value={email} onChange={e => setEmail(e.target.value)}/><label htmlFor="password">Contraseña (al menos 10 caracteres)</label><PasswordInput id="password" minLength={10} required disabled={busy} autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)}/></div>}<div className={s.onboardSummary}><div><span>Liga</span><strong>{draft.name}</strong></div><div><span>Modalidad</span><strong>{draft.mode === "teams" ? "Equipos" : "Jugadores"}</strong></div><div><span>Participantes</span><strong>{draft.expectedParticipants||"Sin definir"}</strong></div><div><span>Organización</span><strong>{formatNames[draft.format]}</strong></div></div></>}
+ {step === 6 && <>{!user && <div className={s.onboardField}><label htmlFor="email">Correo electrónico</label><input id="email" type="email" required disabled={busy} autoCapitalize="none" spellCheck={false} autoComplete="email" value={email} onChange={e => setEmail(e.target.value)}/><label htmlFor="password">Contraseña. {passwordHint}</label><PasswordInput id="password" minLength={8} required disabled={busy} autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)}/></div>}<div className={s.onboardSummary}><div><span>Liga</span><strong>{draft.name}</strong></div><div><span>Modalidad</span><strong>{draft.mode === "teams" ? "Equipos" : "Jugadores"}</strong></div><div><span>Participantes</span><strong>{draft.expectedParticipants||"Sin definir"}</strong></div><div><span>Organización</span><strong>{formatNames[draft.format]}</strong></div></div></>}
  </div>{error && <Notice error>{error}</Notice>}<div className={s.onboardActions}><button type="button" className={s.textButton} disabled={(step === 0 && !!user) || busy || leaving} onClick={() => {if(step===0)setNameComplete(false);else move(step - 1);}}>Atrás</button><button type="submit" className={s.buttonLight} disabled={!initialized || busy || leaving}>{busy ? "Guardando…" : step === 6 ? user ? "Crear mi liga" : "Crear cuenta" : step===3&&!draft.expectedParticipants ? "Definir después" : "Continuar"}</button></div></form></section>}
 </main></PlatformTheme>;
 }

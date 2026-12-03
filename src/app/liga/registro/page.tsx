@@ -1,5 +1,6 @@
 "use client";
 
+import {passwordHint, validNewPassword} from "@/lib/platform/password";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -102,9 +103,9 @@ export default function RegistroPage() {
       return;
     }
 
-    if (password.length < 10) {
+    if (!validNewPassword(password)) {
       setTipoMensaje("error");
-      setMensaje("La contraseña debe tener al menos 10 caracteres.");
+      setMensaje(passwordHint);
       return;
     }
 
@@ -371,15 +372,15 @@ export default function RegistroPage() {
                 Contraseña
                 <HelperTooltip
                   title="Contraseña"
-                  description="Debe tener al menos 10 caracteres. No uses una contraseña que compartas con otras cuentas importantes."
+                  description={passwordHint}
                 />
               </label>
               <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                minLength={10}
-                placeholder="Mínimo 10 caracteres"
+                minLength={8}
+                placeholder="Mínimo 8 caracteres"
                 className="w-full rounded-2xl border border-sky-500/20 bg-black/35 px-5 py-4 text-white outline-none transition placeholder:text-zinc-700 focus:border-sky-400/60"
               />
             </div>

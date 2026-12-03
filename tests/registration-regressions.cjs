@@ -28,3 +28,7 @@ const roster={league:{points_win:3,points_draw:1,points_loss:0},teams:[{id:'a',n
 assert.equal(standings(roster).length,1,'Withdrawn teams without results leave the standings');
 assert.equal(standings({...roster,matches:[{status:'completed',home_team_id:'a',away_team_id:'b',home_score:2,away_score:1}]}).length,2,'Withdrawn teams keep completed results');
 console.log('Incremental setup regressions passed');
+
+const {validNewPassword} = require('../src/lib/platform/password.ts');
+for (const value of ['Abcdefg!', 'Ábcdefg!', 'ABCDEFG!']) assert.ok(validNewPassword(value));
+for (const value of ['Abcdef!', 'abcdefg!', 'Abcdef12', 'Abcdefg ']) assert.ok(!validNewPassword(value));

@@ -14,6 +14,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'home.dart';
 import 'widgets.dart';
 
+const passwordHint = 'Usá al menos 8 caracteres, una mayúscula y un carácter especial (por ejemplo, !).';
+
+bool validNewPassword(String value) =>
+    value.runes.length >= 8 &&
+    RegExp(r'\p{Lu}', unicode: true).hasMatch(value) &&
+    RegExp(r'[\p{P}\p{S}]', unicode: true).hasMatch(value);
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   const environment = String.fromEnvironment(
@@ -176,8 +183,8 @@ class _ChangePasswordState extends State<ChangePassword> {
       error = null;
     });
     try {
-      if (password.text.length < 10) {
-        throw const FormatException('Usá al menos 10 caracteres.');
+      if (!validNewPassword(password.text)) {
+        throw const FormatException(passwordHint);
       }
       await widget.api.client.auth.updateUser(
         UserAttributes(password: password.text),
@@ -197,7 +204,9 @@ class _ChangePasswordState extends State<ChangePassword> {
       obscureText: true,
       autofillHints: const [AutofillHints.newPassword],
       decoration: const InputDecoration(
-        labelText: 'Contraseña de al menos 10 caracteres',
+        labelText: 'Nueva contraseña',
+        helperText: passwordHint,
+        helperMaxLines: 3,
       ),
     ),
     if (error != null) Semantics(liveRegion: true, child: Text(error!)),
@@ -240,8 +249,8 @@ class _LoginState extends State<Login> {
       }
       const callback = 'ar.junta11.app://auth/callback';
       if (mode == 'register') {
-        if (password.text.length < 10) {
-          throw const FormatException('Usá al menos 10 caracteres.');
+        if (!validNewPassword(password.text)) {
+          throw const FormatException(passwordHint);
         }
         await widget.api.client.auth.signUp(
           email: address,
@@ -296,6 +305,8 @@ class _LoginState extends State<Login> {
           onSubmitted: (_) => submit(),
           decoration: InputDecoration(
             labelText: 'Contraseña',
+              helperText: mode == 'register' ? passwordHint : null,
+              helperMaxLines: 3,
             suffixIcon: IconButton(
               tooltip: hidden ? 'Mostrar contraseña' : 'Ocultar contraseña',
               onPressed: () => setState(() => hidden = !hidden),

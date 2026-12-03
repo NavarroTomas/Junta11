@@ -43,13 +43,13 @@ assert.equal(
 
 matches(
   registrationPath,
-  /password\.length\s*<\s*10/,
-  "Registration must enforce a minimum 10-character password before signup.",
+  /!validNewPassword\(password\)/,
+  "Registration must enforce a minimum 8-character password before signup.",
 );
 includes(
   registrationPath,
-  "minLength={10}",
-  "The registration password field must advertise the 10-character minimum to the browser.",
+  "minLength={8}",
+  "The registration password field must advertise the 8-character minimum to the browser.",
 );
 includes(
   registrationPath,

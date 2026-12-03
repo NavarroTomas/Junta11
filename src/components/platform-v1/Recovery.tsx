@@ -1,5 +1,6 @@
 "use client";
 
+import {passwordHint, validNewPassword} from "@/lib/platform/password";
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { platformClient, messageFor } from "@/lib/platform/client";
@@ -23,7 +24,7 @@ export default function Recovery() {
     setBusy(true);
     setError("");
     try {
-      if (password.length < 10) throw new Error("Usá al menos 10 caracteres.");
+      if (!validNewPassword(password)) throw new Error(passwordHint);
       const { error } = await platformClient().auth.updateUser({ password });
       if (error) throw error;
       setPassword("");
@@ -42,10 +43,10 @@ export default function Recovery() {
       <Notice>Contraseña actualizada.</Notice>
       <Link href="/mis-ligas" className={v.action}>Ir a mis ligas</Link>
     </> : user ? <>
-      <p className={v.hint}>Mínimo 10 caracteres.</p>
+      <p className={v.hint}>{passwordHint}</p>
       <form className={v.authForm} onSubmit={save} aria-busy={busy}>
         <div className={v.field}><label htmlFor="new-password">Nueva contraseña</label>
-          <PasswordInput id="new-password" required minLength={10} disabled={busy} autoComplete="new-password" value={password} onChange={event => setPassword(event.target.value)} />
+          <PasswordInput id="new-password" required minLength={8} disabled={busy} autoComplete="new-password" value={password} onChange={event => setPassword(event.target.value)} />
         </div>
         {error && <Notice error>{error}</Notice>}
         <button type="submit" className={v.action} disabled={busy}>{busy ? "Guardando…" : "Guardar"}</button>
