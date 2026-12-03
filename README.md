@@ -32,8 +32,6 @@ npm start
 - Los retornos de registro y recuperación usan el origen desde el que se abrió la plataforma. Para probar esos correos en localhost, ese origen debe estar autorizado en Supabase Auth. La migración incremental está en `supabase/migrations`.
 - La app Android está en fase de aceptación. La [guía de instalación y prueba](mobile/README.md) describe cómo identificar el APK y comprobar la sincronización con la web.
 
-Consultá [QA vigente](docs/QA-current.md), [historial de publicación](docs/published-release-history.md) y [demo local sobre APA](docs/local-league-demo.md).
-
 ## Vercel
 
 Configurá **Root Directory** en la raíz del repositorio, **Framework Preset** en Next.js y dejá **Output Directory** con el valor predeterminado del framework. [Configuración de Vercel](https://vercel.com/docs/builds/configure-a-build).
