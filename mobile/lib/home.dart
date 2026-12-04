@@ -92,6 +92,29 @@ class _LeagueHomeState extends State<LeagueHome> {
       title: const Text('Inicio'),
       actions: [
         IconButton(
+          tooltip: 'Mi plan',
+          icon: const Icon(Icons.account_circle),
+          onPressed: () async {
+            try {
+              final plan = await widget.api.client
+                  .rpc('my_account_plan')
+                  .timeout(const Duration(seconds: 20));
+              if (!mounted) return;
+              final name = plan['league_limit'] == 5 ? 'Junta11 Pro' : 'Gratis';
+              await showDialog<void>(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: Text('Mi plan · $name'),
+                  content: Text("${plan['owned_leagues']} de ${plan['league_limit']} ligas propias"),
+                  actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cerrar'))],
+                ),
+              );
+            } catch (e) {
+              showError(e);
+            }
+          },
+        ),
+        IconButton(
           tooltip: 'Crear liga',
           icon: const Icon(Icons.add),
           onPressed: () async {
