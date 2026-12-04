@@ -36,7 +36,7 @@ function Route() {
   if (path === "/login") return <Access />;
   if (path === "/registro" || path === "/crear-liga") return <AdminGate><Onboarding /></AdminGate>;
   if (path === "/recuperar") return <AdminGate><Recovery /></AdminGate>;
-  if (path === "/mis-ligas") return <AdminGate><PlatformTheme><MyLeagues /></PlatformTheme></AdminGate>;
+  if (path === "/mis-ligas") return <PlatformTheme><MyLeagues /></PlatformTheme>;
 
   const panel = path.match(/^\/panel\/([0-9a-f-]{36})$/i);
   if (panel) return <AdminGate><PlatformTheme><Manager leagueId={panel[1]} /></PlatformTheme></AdminGate>;
@@ -52,5 +52,5 @@ function Route() {
 
 const root = document.getElementById("platform-root");
 if (root) {
-  createRoot(root).render(<Boundary><div data-platform-shell><Route /></div></Boundary>);
+  createRoot(root).render(<Boundary><div data-platform-shell><Route /><footer className="platform-legal"><small>© 2026 Junta11</small><a href="/cookies">Cookies</a><a href="/privacidad">Privacidad</a><a href="/terminos">Condiciones de uso</a></footer></div></Boundary>);
 }

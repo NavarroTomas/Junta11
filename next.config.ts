@@ -48,6 +48,8 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      { source: "/legal/:page(cookies|privacidad|terminos)", destination: "/:page", permanent: true },
+      { source: "/condiciones", destination: "/terminos", permanent: true },
       { source: "/admin/:path*", destination: "/mis-ligas", permanent: false },
       { source: "/demo/:path*", destination: "/", permanent: false },
       { source: "/local/:path*", destination: "/mis-ligas", permanent: false },

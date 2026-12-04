@@ -17,24 +17,24 @@ const fontVariables = inter.variable;
 
 export const metadata: Metadata = {
   title: {
-    default: "Gestioná tu Liga",
-    template: "%s | Gestioná tu Liga",
+    default: "Junta11",
+    template: "%s | Junta11",
   },
   description:
     "Creá y administrá tu liga. Organizá partidos, equipos y estadísticas en un solo lugar.",
   openGraph: {
     type: "website",
     locale: "es_AR",
-    siteName: "Gestioná tu Liga",
-    title: "Gestioná tu Liga",
+    siteName: "Junta11",
+    title: "Junta11",
     description:
-      "Fixture, resultados, estadísticas, clubes, jugadores y competiciones de Gestioná tu Liga.",
+      "Fixture, resultados, estadísticas, clubes, jugadores y competiciones de Junta11.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Gestioná tu Liga",
+    title: "Junta11",
     description:
-      "Fixture, resultados, estadísticas, clubes, jugadores y competiciones de Gestioná tu Liga.",
+      "Fixture, resultados, estadísticas, clubes, jugadores y competiciones de Junta11.",
   },
 
 };
