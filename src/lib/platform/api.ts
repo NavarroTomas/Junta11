@@ -2,11 +2,19 @@ import { platformClient } from "./client";
 import { formatNames, slugify, validateDraft } from "./domain";
 import type { League, LeagueBundle, LeagueDraft, Match, MatchPlayer } from "./types";
 const columns = "id,slug,name,description,purpose,mode,expected_participants,format,primary_color,secondary_color,logo_url,points_win,points_draw,points_loss,is_public,created_at";
-export async function myLeagues(userId: string, signal: AbortSignal): Promise<League[]> {
-    const { data, error } = await platformClient().from("league_members").select(`league:leagues(${columns})`).eq("user_id", userId).abortSignal(signal);
-    if (error)
-        throw error;
-    return (data ?? []).flatMap(row => Array.isArray(row.league) ? row.league : row.league ? [row.league] : []) as League[];
+export type LeagueCard = Pick<League, "id" | "name" | "slug" | "mode" | "logo_url" | "description">;
+export async function myLeagues(userId: string, signal: AbortSignal, legacy = false): Promise<LeagueCard[]> {
+    const db = platformClient();
+    if (!legacy) {
+        const cards = await db.rpc("my_league_cards").abortSignal(signal);
+        if (!cards.error) return cards.data ?? [];
+        throw cards.error;
+    }
+    // Older installations can still list memberships with a verified admin session.
+    const {data,error} = await db.from("league_members").select(`league:leagues(${columns})`).eq("user_id", userId).abortSignal(signal);
+    if (error) throw error;
+    const rows = (data ?? []).flatMap(row => row.league ?? []) as LeagueCard[];
+    return rows;
 }
 export async function createLeague(d: LeagueDraft): Promise<{
     id: string;
@@ -24,7 +32,7 @@ export async function createLeague(d: LeagueDraft): Promise<{
 }
 export async function loadLeague(idOrSlug: string, bySlug = false): Promise<LeagueBundle> {
     const db = platformClient();
-    const { data: league, error } = await db.from("leagues").select(columns).eq(bySlug ? "slug" : "id", idOrSlug).maybeSingle();
+    const { data: league, error } = await db.from("leagues").select("*").eq(bySlug ? "slug" : "id", idOrSlug).maybeSingle();
     if (error)
         throw error;
     if (!league)
@@ -73,7 +81,15 @@ export async function saveResult(matchId: string, home: number | null, away: num
     if (error)
         throw error;
 }
-export async function generateFixture(leagueId: string, competitionId?: string) {
+export async function generateFixture(leagueId: string, competitionId: string) {
+    const {error} = await platformClient().rpc("complete_competition_fixture", {
+        p_league_id: leagueId, p_competition_id: competitionId
+    });
+    if (!error) return;
+    if (error.code !== "PGRST202") throw error;
+    return generateInitialFixture(leagueId, competitionId);
+}
+async function generateInitialFixture(leagueId: string, competitionId?: string) {
     // The installed v1 RPC targets the initial competition. Never let a selection
     // for another competition silently generate matches in that initial context.
     if (competitionId) {

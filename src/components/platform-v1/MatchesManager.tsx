@@ -10,11 +10,10 @@ import ParticipantPicker from "./ParticipantPicker";
 import MatchCalendar from "./MatchCalendar";
 import {argentinaDateTimeLocal,argentinaDateTimeIso} from "@/lib/platform/calendar";
 import s from "./platform.module.css";
-export default function MatchesManager({ data, onChanged, startCreating=false, allowFixture=true, allowFriendsCreation=true }: {
+export default function MatchesManager({ data, onChanged, startCreating=false, allowFriendsCreation=true }: {
     data: LeagueBundle;
     onChanged: () => Promise<void>;
     startCreating?: boolean;
-    allowFixture?: boolean;
     allowFriendsCreation?: boolean;
 }) {
     const [step, setStep] = useState(1);
@@ -162,11 +161,11 @@ export default function MatchesManager({ data, onChanged, startCreating=false, a
             </div>
         </form>;
     }
-    return <section className={s.panel}><div className={s.panelTitle}><h2>Partidos y resultados</h2><div className={s.wrap}>{!friends && data.league.format !== "friendly" && <button className={s.outline} disabled={busy || !allowFixture || activeTeams.length < 2 || data.matches.length > 0} onClick={() => action(async () => { await generateFixture(data.league.id,data.competitions[0]?.id); }, "El fixture está listo. Completá los días y horarios de cada partido.")}>Generar fixture</button>}<button className={s.buttonSmall} disabled={busy || !data.competitions.length || (friends && !allowFriendsCreation)} onClick={() => openForm()}>Programar partido</button></div></div>
+    return <section className={s.panel}><div className={s.panelTitle}><h2>Partidos y resultados</h2><div className={s.wrap}>{!friends && data.league.format !== "friendly" && <button className={s.outline} disabled={busy || !data.competitions.length || activeTeams.length < 2} onClick={() => action(async () => { await generateFixture(data.league.id,data.competitions[0]?.id); }, "El fixture está listo. Completá los días y horarios de cada partido.")}>Generar fixture</button>}<button className={s.buttonSmall} disabled={busy || !data.competitions.length || (friends && !allowFriendsCreation)} onClick={() => openForm()}>Programar partido</button></div></div>
  {startCreating && !data.competitions.length && <Notice>Creá una competencia en Temporadas para programar el partido.</Notice>}
  {startCreating && friends && !allowFriendsCreation && <Notice>Elegí la competencia inicial para crear el partido.</Notice>}
  {!friends && data.matches.length === 0 && <p className={s.help}>Para generar el fixture cargá al menos dos equipos. Cada pareja se programa una vez, o dos si elegiste ida y vuelta.</p>}
- {!friends&&!allowFixture&&data.matches.length===0&&<Notice>Podés programar partidos manualmente en esta competencia. La generación automática para varias competencias sigue pendiente.</Notice>}{success && <Notice>{success}</Notice>}{error && <Notice error>{error}</Notice>}
+ <p className={s.help}>{!friends && "El fixture usa los equipos activos de la liga y completa los cruces que faltan en la competencia elegida. Conserva los partidos y resultados anteriores."}</p>{success && <Notice>{success}</Notice>}{error && <Notice error>{error}</Notice>}
  {form && <form className={s.editor} onSubmit={submitMatch}><h3>{schedule ? "Editar programación" : "Programar partido"}</h3>
  {friends && <><div className={s.formRow}><label className={s.field}>Nombre del equipo A<input required maxLength={80} value={homeName} onChange={e => setHomeName(e.target.value)}/></label><label className={s.field}>Nombre del equipo B<input required maxLength={80} value={awayName} onChange={e => setAwayName(e.target.value)}/></label></div>
  </>}

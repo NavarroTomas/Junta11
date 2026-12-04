@@ -13,6 +13,8 @@ export type League = {
     primary_color: string;
     secondary_color: string;
     logo_url: string | null;
+    banner_url?: string | null;
+    home_section?: "Inicio" | "Noticias" | "Partidos";
     points_win: number;
     points_draw: number;
     points_loss: number;
