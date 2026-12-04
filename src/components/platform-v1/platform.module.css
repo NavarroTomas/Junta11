@@ -313,3 +313,7 @@ body:has(.leagueDrawer[open]){overflow:hidden}
  .leagueHeaderLeft .publicIdentity{display:none}
  .themed .publicHeader .publicNav{flex-wrap:wrap;justify-content:flex-end}
 }
+
+.leagueBanner{display:block;width:100%;height:clamp(120px,24vw,340px);object-fit:cover}
+
+.brandPreview{overflow:hidden;border-radius:12px;background:var(--surface-raised);margin-block:1rem}.brandPreview .settingsPreview{margin:0}

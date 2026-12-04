@@ -6,10 +6,10 @@ import s from "./platform.module.css";
 
 const ThemeContext=createContext<{dark:boolean; toggle:()=>void}>({dark:false,toggle:()=>{}});
 export function PlatformTheme({children}:{children:ReactNode}) {
- const [dark,setDark]=useState(false);
+ const [dark,setDark]=useState(true);
  useEffect(()=>{
-  try {setDark(localStorage.getItem("junta11-theme")==="dark");} catch {}
-  const sync=(event:StorageEvent)=>{if(event.key==="junta11-theme")setDark(event.newValue==="dark");};
+  try {setDark(localStorage.getItem("junta11-theme")!=="light");} catch {}
+  const sync=(event:StorageEvent)=>{if(event.key==="junta11-theme")setDark(event.newValue!=="light");};
   window.addEventListener("storage",sync);
   return ()=>window.removeEventListener("storage",sync);
  },[]);

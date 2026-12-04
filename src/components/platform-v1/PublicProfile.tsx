@@ -2,6 +2,7 @@ import LeagueImage from "./LeagueImage";
 import Link from "next/link";
 import type {LeagueBundle} from "@/lib/platform/types";
 import {leaguePath,profilePath,playerSummary,teamMatches,type ProfileView} from "@/lib/platform/profiles";
+import {competitionLabel} from "@/lib/platform/competition";
 import {standings,matchLabel} from "@/lib/platform/domain";
 import {MatchRows,PlayersTable,dateLabel} from "./LeagueViews";
 import {Monogram} from "./ui";
@@ -28,11 +29,12 @@ export default function PublicProfile({data,view}:{data:LeagueBundle;view:Profil
  }
  if(view.kind==="partidos"){
   const match=data.matches.find(m=>m.id===view.id)!,stats=data.stats.filter(row=>row.match_id===match.id);
-  return <><div className={s.profileHeading}><div><p className={s.profileLabel}>Fecha {match.round}</p><h1>Partido</h1><p className={s.muted}>{dateLabel(match.starts_at)}{match.venue?` · ${match.venue}`:""}</p></div>{back}</div>
+  return <><div className={s.profileHeading}><div><p className={s.profileLabel}>Fecha {match.round}</p><h1>{matchLabel(match,"home",data)} vs. {matchLabel(match,"away",data)}</h1><p>{competitionLabel(data,match.competition_id)}</p><p className={s.muted}>{dateLabel(match.starts_at)}{match.venue?` · ${match.venue}`:""}</p></div>{back}</div>
    <div className={s.scoreboard}><div>{match.home_team_id?<Link href={profilePath(data,"equipos",match.home_team_id)}>{matchLabel(match,"home",data)}</Link>:match.home_label}</div><strong>{match.status==="completed"?`${match.home_score} : ${match.away_score}`:"VS"}</strong><div>{match.away_team_id?<Link href={profilePath(data,"equipos",match.away_team_id)}>{matchLabel(match,"away",data)}</Link>:match.away_label}</div></div>
    <p className={s.profileLabel}>{match.status==="completed"?"Finalizado":"Programado"}</p>
+   {data.news.some(n=>n.published && n.id==="resultado-"+match.id) && <Link className={s.outline} href={profilePath(data,"noticias","resultado-"+match.id)}>Leer crónica</Link>}
    <section className={s.panel}><h2>Jugadores</h2>{stats.length?<PlayersTable data={{...data,matches:[match],stats,players:data.players.filter(player=>stats.some(row=>row.player_id===player.id))}}/>:<p className={s.muted}>Sin estadísticas cargadas</p>}</section></>;
  }
  const news=data.news.find(n=>n.id===view.id&&n.published)!;
- return <article className={s.newsArticle}><div className={s.profileHeading}><div><p className={s.profileLabel}>Noticia · {new Date(news.created_at).toLocaleDateString("es-AR")}</p><h1>{news.title}</h1></div>{back}</div>{news.image_url&&<LeagueImage src={news.image_url} alt=""/>}<p>{news.body}</p></article>;
+ return <article className={s.newsArticle}><div className={s.profileHeading}><div><p className={s.profileLabel}>Noticia · {new Date(news.created_at).toLocaleDateString("es-AR")}</p><h1>{news.title}</h1></div>{back}</div>{news.image_url&&<LeagueImage src={news.image_url} alt=""/>}<p style={{whiteSpace:"pre-line"}}>{news.body}</p>{news.id.startsWith("resultado-") && <Link className={s.outline} href={profilePath(data,"partidos",news.id.slice(10))}>Ver partido y estadísticas</Link>}</article>;
 }

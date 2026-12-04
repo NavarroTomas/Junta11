@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Junta11</title>
   <path fill="#f3f0e8" stroke="#191919" stroke-width="1.5" stroke-linejoin="round" d="M4 10h18v32c0 9-5 14-13 14-4 0-7-1-9-3l4-7c2 1 3 2 5 2 3 0 5-2 5-6V18H4z"/>
-  <g fill="#f06a3d">
+  <g fill="#A83918">
     <path id="one" d="m24 21 10-10h6v35h2v8H25v-8h7V24l-5 4z"/>
     <use href="#one" x="21"/>
   </g>
