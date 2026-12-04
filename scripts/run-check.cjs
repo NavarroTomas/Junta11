@@ -11,6 +11,7 @@ const groups = {
     'tests/local-league-regressions.cjs',
     'tests/original-league-adapter.cjs',
     'tests/registration-regressions.cjs',
+    'tests/test-subscription.cjs',
     'tests/presentation-regressions.cjs',
   ],
 };

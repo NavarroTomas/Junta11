@@ -7,6 +7,7 @@ import { matchLabel, playerStandings, splitPlayers, validateResult } from "@/lib
 import { Monogram, Notice } from "./ui";
 import ResultStats from "./ResultStats";
 import ParticipantPicker from "./ParticipantPicker";
+import MatchdaySchedule from "./MatchdaySchedule";
 import MatchCalendar from "./MatchCalendar";
 import {argentinaDateTimeLocal,argentinaDateTimeIso} from "@/lib/platform/calendar";
 import s from "./platform.module.css";
@@ -171,6 +172,7 @@ export default function MatchesManager({ data, onChanged, startCreating=false, a
  </>}
  <div className={s.formRow} style={{ marginTop: 16 }}><label className={s.field}>Día y hora (opcional)<input type="datetime-local" onClick={event => { try { event.currentTarget.showPicker?.(); } catch { /* Native input remains keyboard accessible. */ } }} value={when} onChange={e => setWhen(e.target.value)}/></label><label className={s.field}>Cancha (opcional)<input maxLength={160} value={venue} onChange={e => setVenue(e.target.value)}/></label><label className={s.field}>Fecha de la competencia{roundPicker}</label></div><p className={s.help}>Los horarios se muestran en hora de Argentina.</p><div className={s.editorActions}><button className={s.buttonSmall} disabled={busy}>{busy ? "Guardando…" : "Guardar partido"}</button><button type="button" className={s.textButton} onClick={() => setForm(false)}>Cancelar</button></div></form>}
  {deleting && <div className={s.confirmation}><p>¿Eliminar {matchLabel(deleting, "home", data)} vs. {matchLabel(deleting, "away", data)}? También se eliminarán sus estadísticas y se recalcularán las posiciones.</p><div className={s.wrap}><button className={s.danger} disabled={busy} onClick={() => action(async () => { await removeEntity("matches", deleting.id, data.league.id); setDeleting(null); }, "Partido eliminado.")}>Eliminar partido</button><button className={s.textButton} onClick={() => setDeleting(null)}>Cancelar</button></div></div>}
+ {!friends && data.competitions.length > 0 && <MatchdaySchedule data={data} onChanged={onChanged}/>}
  <MatchCalendar data={data} actions={m => <><button onClick={() => openForm(m)}>Programación</button><button className={s.resultAction} onClick={() => openResult(m)}>{m.status === "completed" ? "Editar resultado" : "Cargar resultado"}</button>{m.status === "completed" && <button disabled={busy} onClick={() => action(async () => { await saveResult(m.id, null, null, []); }, "El resultado fue anulado y sus estadísticas se retiraron.")}>Anular resultado</button>}<button onClick={() => setDeleting(m)}>Eliminar</button></>}/>
  </section>;
 }
