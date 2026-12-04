@@ -36,6 +36,8 @@ begin
   if not private.is_league_admin(p_league_id) then
     raise exception 'Se requiere administración verificada.' using errcode='42501';
   end if;
+  -- Coordinate with the initial-fixture RPC used by earlier clients.
+  perform pg_advisory_xact_lock(hashtextextended(p_league_id::text,0));
   select c.format into strict fmt from public.competitions c
     join public.leagues l on l.id=c.league_id
     join public.divisions d on d.id=c.division_id and d.season_id=c.season_id and d.league_id=c.league_id
@@ -44,7 +46,7 @@ begin
   if fmt not in ('round_robin','double_round_robin') then raise exception 'Elegí una competencia de liga.'; end if;
   select array_agg(id order by id) into roster from public.teams where league_id=p_league_id and is_active;
   n := coalesce(cardinality(roster),0);
-  if n < 2 then raise exception 'Se necesitan dos equipos activos.'; end if;
+  if n not between 2 and 128 then raise exception 'Cargá entre 2 y 128 equipos activos.'; end if;
   if n % 2 = 1 then roster := array_append(roster,null::uuid); n := n+1; end if;
   for leg in 1..(case when fmt='double_round_robin' then 2 else 1 end) loop
     for r in 1..n-1 loop
