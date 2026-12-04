@@ -32,3 +32,8 @@ console.log('Incremental setup regressions passed');
 const {validNewPassword} = require('../src/lib/platform/password.ts');
 for (const value of ['Abcdefg!', 'Ábcdefg!', 'ABCDEFG!']) assert.ok(validNewPassword(value));
 for (const value of ['Abcdef!', 'abcdefg!', 'Abcdef12', 'Abcdefg ']) assert.ok(!validNewPassword(value));
+
+const {loginDestination}=require('../src/lib/platform/access.ts');
+assert.equal(loginDestination(null),'/mis-ligas');
+assert.equal(loginDestination('https://otro.example'),'/mis-ligas');
+assert.equal(loginDestination('/crear-liga'),'/crear-liga');

@@ -297,3 +297,19 @@ body:has(.leagueDrawer[open]){overflow:hidden}
 @media(max-width:900px){
   .themed :is(.header,.publicHeader) .leagueActions{order:10;flex-basis:100%}
 }
+
+.themed .calendarFilters,.themed .calendarFilters summary,.themed .publicLeague .recentMatches,.themed .recentMatches .matchCard{background:var(--surface);color:var(--ink)}
+.themed .publicLeague .publicHeader{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}
+.leagueHeaderLeft{display:flex;align-items:center;gap:12px;min-width:0}
+.leagueHeaderLeft .publicIdentity,.leagueHeaderLeft .publicIdentity div{min-width:0}
+.leagueHeaderLeft .publicIdentity strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.centerBrand{justify-self:center;color:var(--ink);font:800 30px/1 "Barlow Condensed",Arial,sans-serif;text-decoration:none}
+.centerBrand b{color:#A83918}
+.centerBrand img{display:none}
+.themed .publicHeader .publicNav{justify-self:end}
+.themed .publicHeader .leagueActions{grid-column:1/-1}
+@media(max-width:720px){
+ .centerBrand span{display:none}.centerBrand img{display:block}
+ .leagueHeaderLeft .publicIdentity{display:none}
+ .themed .publicHeader .publicNav{flex-wrap:wrap;justify-content:flex-end}
+}

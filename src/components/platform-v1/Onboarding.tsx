@@ -100,14 +100,14 @@ export default function Onboarding() {
         setError(passwordHint);
         return;
     } registering.current=true; setBusy(true); setError(""); try {
-        const { data, error } = await platformClient().auth.signUp({ email: normalizeEmail(email), password, options: { data: { display_name: displayName.trim() }, emailRedirectTo: `${window.location.origin}/crear-liga` } });
+        const { data, error } = await platformClient().auth.signUp({ email: normalizeEmail(email), password, options: { data: { display_name: displayName.trim() }, emailRedirectTo: `${window.location.origin}/mis-ligas` } });
         if (error)
             throw error;
         if(!data.user)throw new Error("No pudimos crear la cuenta. Intentá nuevamente.");
         if(data.user.identities?.length===0)throw new Error("Si ya tenés una cuenta, ingresá o recuperá tu contraseña.");
         setPassword("");
         if (data.session) {
-            router.replace("/crear-liga");
+            router.replace("/mis-ligas");
         }
         else {
             setPendingEmail(true);

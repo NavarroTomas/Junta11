@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { DRAFT_KEY } from "@/lib/platform/domain";
 import { loginDestination } from "@/lib/platform/access";
 import { messageFor, platformClient } from "@/lib/platform/client";
 import { AuthLayout, TypedText } from "./Presentation";
@@ -44,11 +43,7 @@ export default function Access() {
         const { error } = await platformClient().auth.signInWithPassword({ email: email.trim(), password });
         if (error) throw error;
         setPassword("");
-        let draft = false;
-        try {
-          draft = !!localStorage.getItem(DRAFT_KEY);
-        } catch { /* Storage may be unavailable; login still works. */ }
-        router.replace(loginDestination(new URLSearchParams(window.location.search).get("next"), draft));
+        router.replace(loginDestination(new URLSearchParams(window.location.search).get("next")));
       }
     } catch (error) {
       setError(messageFor(error));

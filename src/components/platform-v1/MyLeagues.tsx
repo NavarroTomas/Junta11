@@ -25,7 +25,9 @@ useEffect(() => {
         setLoading(false);
     }, 15000);
     myLeagues(userId, controller.signal).then(data => {
-        if (active) setLeagues(data);
+        if (!active) return;
+        if (!data.length) {active = false; router.replace("/crear-liga"); return;}
+        setLeagues(data);
     }).catch(error => {
         if (active) setError(messageFor(error));
     }).finally(() => {
